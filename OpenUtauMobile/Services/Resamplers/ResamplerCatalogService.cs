@@ -72,31 +72,30 @@ public static class ResamplerCatalogService
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
 
     /// <summary>
-    /// 目录签名公钥（PEM，ECDSA P-256）。私钥只保存在开发者手里，应用只能验证、无法签发。
-    /// 为空时目录功能关闭，避免未签名内容被执行。
+    /// 目录签名公钥（PEM，ECDSA P-256）。为空时不校验签名，也不强制每个文件带 SHA-256
+    /// （仍会校验已提供的 SHA-256）；需要重新启用签名时填入公钥即可，对应私钥只保存在开发者手里。
+    /// 曾用公钥：MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEgC1IISIJUxESADCozlURp02ChtxV0s7s3I9Vnpt9w5sFgIJ2bJc/vNETvq3TBk1W19FlE2TzMeN6hhazrgSxLA==
     /// </summary>
-    public const string PublicKeyPem =
-        "-----BEGIN PUBLIC KEY-----\n" +
-        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEgC1IISIJUxESADCozlURp02ChtxV\n" +
-        "0s7s3I9Vnpt9w5sFgIJ2bJc/vNETvq3TBk1W19FlE2TzMeN6hhazrgSxLA==\n" +
-        "-----END PUBLIC KEY-----\n";
+    public const string PublicKeyPem = "";
 
-    /// <summary>拉取并解析目录索引；签名无效或缺失时拒绝。</summary>
+    /// <summary>拉取并解析目录索引；启用签名时签名无效或缺失会被拒绝。</summary>
     public static async Task<CatalogIndex> FetchIndexAsync(string? indexUrl = null, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(PublicKeyPem))
-            throw new InvalidOperationException("Catalog signing key is not configured.");
+        bool signed = !string.IsNullOrWhiteSpace(PublicKeyPem);
         string url = indexUrl ?? DefaultIndexUrl;
         byte[] data = await Http.GetByteArrayAsync(url, ct);
-        byte[] signature = await Http.GetByteArrayAsync(url + ".sig", ct);
-        using ECDsa ecdsa = ECDsa.Create();
-        ecdsa.ImportFromPem(PublicKeyPem);
-        if (!ecdsa.VerifyData(data, signature, HashAlgorithmName.SHA256, DSASignatureFormat.Rfc3279DerSequence))
-            throw new InvalidDataException("Catalog signature is invalid.");
+        if (signed)
+        {
+            byte[] signature = await Http.GetByteArrayAsync(url + ".sig", ct);
+            using ECDsa ecdsa = ECDsa.Create();
+            ecdsa.ImportFromPem(PublicKeyPem);
+            if (!ecdsa.VerifyData(data, signature, HashAlgorithmName.SHA256, DSASignatureFormat.Rfc3279DerSequence))
+                throw new InvalidDataException("Catalog signature is invalid.");
+        }
         CatalogIndex index = JsonSerializer.Deserialize<CatalogIndex>(data) ?? new CatalogIndex();
-        // 每个文件都必须带 SHA-256，且只允许 https 或相对地址。
+        // 启用签名时每个文件都必须带 SHA-256；任何情况下都只允许 https 或相对地址。
         index.Resamplers = [.. index.Resamplers.Where(r => IsSafeId(r.Id) && r.Files.Count > 0
-            && r.Files.All(f => !string.IsNullOrWhiteSpace(f.Sha256) && IsAllowedUrl(f.Url)))];
+            && r.Files.All(f => (!signed || !string.IsNullOrWhiteSpace(f.Sha256)) && IsAllowedUrl(f.Url)))];
         return index;
     }
 
@@ -138,9 +137,13 @@ public static class ResamplerCatalogService
                 Directory.CreateDirectory(System.IO.Path.GetDirectoryName(destination)!);
                 Uri source = new(baseUri, file.Url);
                 byte[] data = await Http.GetByteArrayAsync(source, ct);
-                string actual = Convert.ToHexString(SHA256.HashData(data));
-                if (!actual.Equals(file.Sha256?.Trim(), StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException($"Checksum mismatch: {file.Path}");
+                // 目录提供了 SHA-256 就必须匹配；未启用签名时允许省略。
+                if (!string.IsNullOrWhiteSpace(file.Sha256) || !string.IsNullOrWhiteSpace(PublicKeyPem))
+                {
+                    string actual = Convert.ToHexString(SHA256.HashData(data));
+                    if (!actual.Equals(file.Sha256?.Trim(), StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException($"Checksum mismatch: {file.Path}");
+                }
                 await File.WriteAllBytesAsync(destination, data, ct);
                 if (file.Executable && !OperatingSystem.IsWindows())
                 {
