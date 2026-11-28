@@ -16,6 +16,14 @@ public class AboutViewModel : NavigateViewModelBase
     public ReactiveCommand<Unit, Unit> OpenLicenseCommand { get; }
     public ReactiveCommand<Unit, Unit> OpenCreditsCommand { get; }
     public ReactiveCommand<Unit, Unit> OpenFeedbackCommand { get; }
+    /// <summary>查看当前版本的更新说明。</summary>
+    public ReactiveCommand<Unit, Unit> OpenWhatsNewCommand { get; } =
+        ReactiveCommand.CreateFromTask(() => Services.UpdateCheckService.ShowCurrentNotesAsync());
+
+    /// <summary>“更新说明”入口的标题与副标题。</summary>
+    public string WhatsNewTitle => LocalizedText.S("About.WhatsNew", "What's new in this version");
+    public string WhatsNewDescription => LocalizedText.S("About.WhatsNew.Desc", "Read the patch notes for the version you have installed");
+
     /// <summary>“功能来源”分组标题。</summary>
     public string FeatureCreditsTitle => LocalizedText.S("About.FeatureCredits", "Where our added features come from");
 

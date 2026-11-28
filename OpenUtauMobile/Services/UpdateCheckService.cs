@@ -68,27 +68,54 @@ public static class UpdateCheckService
             ReleaseInfo? release = await FetchByTagAsync("v" + current);
             if (release == null) return;
 
-            string title = string.Format(LocalizedText.S("UpdateCheck.WhatsNewTitle", "What's new in {0}"), release.Tag);
-            string content = CleanNotes(release.Notes);
-            OptionConfirmOption[] options =
-            [
-                new(LocalizedText.S("UpdateCheck.Open", "Open release page"), "open", isPrimary: true),
-                new(LocalizedText.S("UpdateCheck.Close", "Close"), "close", isDefault: true),
-            ];
-            string? answer = await Dispatcher.UIThread.InvokeAsync(() => OptionConfirmPopupService.ShowAsync(title, content, options));
+            await ShowNotesPopupAsync(release);
             WriteSeenVersion(current);
-            if (answer == "open" && !string.IsNullOrEmpty(release.Url))
-            {
-                ExternalUrlLaunchResult result = await ExternalUrlService.OpenAsync(release.Url);
-                if (!result.Succeeded)
-                {
-                    ToastService.Enqueue(L.S("About.Toast.OpenLinkFailed"));
-                }
-            }
         }
         catch (Exception exception)
         {
             Log.Warning(exception, "Showing what's new failed.");
+        }
+    }
+
+    /// <summary>手动查看当前已安装版本的更新说明（关于页入口）；失败时给出提示。</summary>
+    public static async Task ShowCurrentNotesAsync()
+    {
+        try
+        {
+            string current = CurrentVersionText();
+            ReleaseInfo? release = current.Length == 0 ? null : await FetchByTagAsync("v" + current);
+            if (release == null)
+            {
+                ToastService.Enqueue(LocalizedText.S("UpdateCheck.NoNotesFound", "No release notes were found for this version."));
+                return;
+            }
+            await ShowNotesPopupAsync(release);
+        }
+        catch (Exception exception)
+        {
+            Log.Warning(exception, "Showing current release notes failed.");
+            ToastService.Enqueue(LocalizedText.S("UpdateCheck.Failed", "Could not check for updates. Check your connection."));
+        }
+    }
+
+    /// <summary>弹出某个发布的更新说明，可跳转到发布页。</summary>
+    private static async Task ShowNotesPopupAsync(ReleaseInfo release)
+    {
+        string title = string.Format(LocalizedText.S("UpdateCheck.WhatsNewTitle", "What's new in {0}"), release.Tag);
+        string content = CleanNotes(release.Notes);
+        OptionConfirmOption[] options =
+        [
+            new(LocalizedText.S("UpdateCheck.Open", "Open release page"), "open", isPrimary: true),
+            new(LocalizedText.S("UpdateCheck.Close", "Close"), "close", isDefault: true),
+        ];
+        string? answer = await Dispatcher.UIThread.InvokeAsync(() => OptionConfirmPopupService.ShowAsync(title, content, options));
+        if (answer == "open" && !string.IsNullOrEmpty(release.Url))
+        {
+            ExternalUrlLaunchResult result = await ExternalUrlService.OpenAsync(release.Url);
+            if (!result.Succeeded)
+            {
+                ToastService.Enqueue(L.S("About.Toast.OpenLinkFailed"));
+            }
         }
     }
 
