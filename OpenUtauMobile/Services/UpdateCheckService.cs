@@ -46,11 +46,90 @@ public static class UpdateCheckService
         return client;
     }
 
-    /// <summary>启动后延迟检查一次更新，失败时静默。</summary>
+    /// <summary>启动后延迟：先展示刚更新到的版本的更新说明（每个版本一次），再检查一次是否有更新，失败时静默。</summary>
     public static async Task CheckOnStartupAsync()
     {
         await Task.Delay(TimeSpan.FromSeconds(3));
+        await ShowWhatsNewIfUpdatedAsync();
         await CheckAsync(manual: false);
+    }
+
+    /// <summary>
+    /// 当前版本与上次展示过说明的版本不同（更新后首次启动）时，读取该版本发布页上的更新说明并弹窗。
+    /// 读取失败（离线等）时不记录，下次启动会再试。
+    /// </summary>
+    private static async Task ShowWhatsNewIfUpdatedAsync()
+    {
+        try
+        {
+            string current = CurrentVersionText();
+            if (current.Length == 0 || ReadSeenVersion() == current) return;
+
+            ReleaseInfo? release = await FetchByTagAsync("v" + current);
+            if (release == null) return;
+
+            string title = string.Format(LocalizedText.S("UpdateCheck.WhatsNewTitle", "What's new in {0}"), release.Tag);
+            string content = CleanNotes(release.Notes);
+            OptionConfirmOption[] options =
+            [
+                new(LocalizedText.S("UpdateCheck.Open", "Open release page"), "open", isPrimary: true),
+                new(LocalizedText.S("UpdateCheck.Close", "Close"), "close", isDefault: true),
+            ];
+            string? answer = await Dispatcher.UIThread.InvokeAsync(() => OptionConfirmPopupService.ShowAsync(title, content, options));
+            WriteSeenVersion(current);
+            if (answer == "open" && !string.IsNullOrEmpty(release.Url))
+            {
+                ExternalUrlLaunchResult result = await ExternalUrlService.OpenAsync(release.Url);
+                if (!result.Succeeded)
+                {
+                    ToastService.Enqueue(L.S("About.Toast.OpenLinkFailed"));
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            Log.Warning(exception, "Showing what's new failed.");
+        }
+    }
+
+    private static async Task<ReleaseInfo?> FetchByTagAsync(string tag)
+    {
+        using HttpResponseMessage response = await Client.GetAsync(
+            $"https://api.github.com/repos/{Repository}/releases/tags/{Uri.EscapeDataString(tag)}");
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+        response.EnsureSuccessStatusCode();
+        using JsonDocument document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        JsonElement release = document.RootElement;
+        string name = ReadString(release, "tag_name");
+        if (name.Length == 0) return null;
+        return new ReleaseInfo(name, ReadString(release, "name"), ReadString(release, "body"), ReadString(release, "html_url"));
+    }
+
+    private static string SeenVersionPath => Path.Combine(PathManager.Inst.DataPath, "last-seen-version.txt");
+
+    private static string ReadSeenVersion()
+    {
+        try
+        {
+            return File.Exists(SeenVersionPath) ? File.ReadAllText(SeenVersionPath).Trim() : string.Empty;
+        }
+        catch (Exception exception)
+        {
+            Log.Debug(exception, "Failed to read last seen version.");
+            return string.Empty;
+        }
+    }
+
+    private static void WriteSeenVersion(string version)
+    {
+        try
+        {
+            File.WriteAllText(SeenVersionPath, version);
+        }
+        catch (Exception exception)
+        {
+            Log.Debug(exception, "Failed to save last seen version.");
+        }
     }
 
     /// <summary>检查更新；<paramref name="manual"/> 为 true 时无论结果都会给出提示。</summary>
