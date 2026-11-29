@@ -28,6 +28,11 @@
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
         <AndroidCreatePackagePerAbi>True</AndroidCreatePackagePerAbi>
     </PropertyGroup>
+    <!-- 通用包：一个 APK 同时含 arm64 / arm / x64（CI 的 [universal] 构建通过 -p:UniversalApk=true 开启）。 -->
+    <PropertyGroup Condition="'$(UniversalApk)' == 'true'">
+        <RuntimeIdentifiers>android-arm64;android-arm;android-x64</RuntimeIdentifiers>
+        <AndroidCreatePackagePerAbi>false</AndroidCreatePackagePerAbi>
+    </PropertyGroup>
     <!-- 静态资源 -->
     <ItemGroup>
         <AndroidResource Include="Resources\drawable\Icon.png"/>
