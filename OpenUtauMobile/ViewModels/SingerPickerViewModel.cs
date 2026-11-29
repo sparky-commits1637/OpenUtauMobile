@@ -23,6 +23,12 @@ public class SingerPickerViewModel : PopupViewModelBase, IDisposable
     /// <summary>选中歌手命令：触发关闭并返回该歌手。</summary>
     public ReactiveCommand<USinger, Unit> SelectSingerCommand { get; }
 
+    /// <summary>随机命令：从已安装歌手中随机选一个并返回。</summary>
+    public ReactiveCommand<Unit, Unit> RandomSingerCommand { get; }
+
+    public bool HasSingers => Singers.Count > 0;
+    public string RandomLabel => Helpers.LocalizedText.S("Picker.Singer.Random", "Random singer");
+
     /// <summary>取消命令：返回 null。</summary>
     public ReactiveCommand<Unit, Unit> CancelCommand { get; }
 
@@ -34,6 +40,12 @@ public class SingerPickerViewModel : PopupViewModelBase, IDisposable
         });
 
         CancelCommand = ReactiveCommand.Create(() => { RaiseClose(null); });
+        RandomSingerCommand = ReactiveCommand.Create(() =>
+        {
+            if (Singers.Count == 0) return;
+            USinger pick = Singers[Random.Shared.Next(Singers.Count)];
+            if (SingerManager.Inst.Singers.TryGetValue(pick.Id, out USinger? current)) RaiseClose(current);
+        });
 
         Services.SingerPlugins.SingerDiscoveryService.Instance.Changed += LoadSingers;
         LoadSingers();
@@ -44,12 +56,13 @@ public class SingerPickerViewModel : PopupViewModelBase, IDisposable
     {
         Singers.Load(SingerManager.Inst.SingerGroups.Values.SelectMany(group => group));
         IsLoading = false;
+        this.RaisePropertyChanged(nameof(HasSingers));
     }
 
     public void Dispose()
     {
         Services.SingerPlugins.SingerDiscoveryService.Instance.Changed -= LoadSingers;
-        SelectSingerCommand.Dispose(); CancelCommand.Dispose();
+        SelectSingerCommand.Dispose(); CancelCommand.Dispose(); RandomSingerCommand.Dispose();
     }
 
     public override void RequestBack()
