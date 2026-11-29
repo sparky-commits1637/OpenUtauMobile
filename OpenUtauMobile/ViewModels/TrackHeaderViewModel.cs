@@ -229,19 +229,19 @@ public class TrackHeaderViewModel : ViewModelBase, IDisposable
     {
         if (DocManager.Inst.HasOpenUndoGroup) return;
         TrackPreparationOwner owner = new(DocManager.Inst.Project, _track);
-        Phonemizer? phonemizer = await TrackHeaderService.Inst.PickPhonemizerAsync(_track.Phonemizer?.Name, anchor);
+        Phonemizer? phonemizer = await TrackHeaderService.Inst.PickPhonemizerAsync(_track.Phonemizer?.Id, anchor);
         if (!_disposed && owner.IsCurrent && phonemizer != null) SetPhonemizer(phonemizer);
     }
 
     public void SetPhonemizer(Phonemizer phonemizer)
     {
-        if (!DocManager.Inst.Project.tracks.Contains(_track) || DocManager.Inst.HasOpenUndoGroup || _track.Phonemizer?.GetType() == phonemizer.GetType()) return;
+        if (!DocManager.Inst.Project.tracks.Contains(_track) || DocManager.Inst.HasOpenUndoGroup || _track.Phonemizer?.Id == phonemizer.Id) return;
         Log.Information("正在为轨道 {TrackName} 选择音素器 {PhonemizerName}", TrackName, phonemizer.Name);
 
         DocManager.Inst.StartUndoGroup("切换音素器");
         DocManager.Inst.ExecuteCmd(new TrackChangePhonemizerCommand(DocManager.Inst.Project, _track, phonemizer));
         DocManager.Inst.EndUndoGroup();
-        string? name = phonemizer.GetType().FullName;
+        string? name = phonemizer.Id;
         if (string.IsNullOrEmpty(name))
         {
             return;
@@ -457,7 +457,7 @@ public class TrackHeaderViewModel : ViewModelBase, IDisposable
             SingerType = singer?.SingerType ?? USingerType.Classic;
             HasSinger = singer != null;
             PhonemizerTag = _track.Phonemizer?.Tag ?? string.Empty;
-            RendererName = _track.RendererSettings.renderer ?? string.Empty;
+            RefreshRendererName();
             RefreshAvatar();
         }
         finally
@@ -465,6 +465,10 @@ public class TrackHeaderViewModel : ViewModelBase, IDisposable
             _isRefreshing = false;
         }
     }
+
+    /// <summary>显示实际启用的正弦后备渲染器，保留正常渲染器的已配置名称。</summary>
+    internal void RefreshRendererName() => RendererName = _track.RendererSettings.Renderer is SineRenderer sine
+        ? sine.ToString() : _track.RendererSettings.renderer ?? string.Empty;
 
     public void Dispose()
     {

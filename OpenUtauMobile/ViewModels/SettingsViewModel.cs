@@ -13,6 +13,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using OpenUtau.Audio;
 using OpenUtau.Core;
+using OpenUtau.Core.Ustx;
 using OpenUtau.Core.Util;
 using OpenUtauMobile.Audio;
 using OpenUtauMobile.Controls;
@@ -589,6 +590,12 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
     [Reactive]
     public bool PreRenderEnabled { get; set; }
 
+    /// <summary>在编曲分片内显示乐句渲染进度。</summary>
+    [Reactive] public bool RenderStatusInTrackBar { get; set; }
+
+    /// <summary>歌手不可用时用正弦音播放旋律。</summary>
+    [Reactive] public bool PlaySineWhenNoSinger { get; set; }
+
     /// <summary>预渲染线程数。</summary>
     [Reactive]
     public int NumRenderThreads { get; set; }
@@ -924,6 +931,10 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
                     Directory.CreateDirectory(PathManager.Inst.CachePath);
                     PathManager.Inst.ClearCache();
                 });
+                foreach (UVoicePart part in DocManager.Inst.Project.parts.OfType<UVoicePart>())
+                {
+                    DocManager.Inst.ExecuteCmd(new PhraseRenderStateNotification(part, part.position, part.End, false));
+                }
             }
             finally
             {
@@ -1308,6 +1319,8 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
         DiffSingerStepsVariance = Preferences.Default.DiffSingerStepsVariance;
         DiffSingerStepsPitch = Preferences.Default.DiffSingerStepsPitch;
         PreRenderEnabled = Preferences.Default.PreRender;
+        RenderStatusInTrackBar = Preferences.Default.RenderStatusInTrackBar;
+        PlaySineWhenNoSinger = Preferences.Default.PlaySineWhenNoSinger;
         NumRenderThreads = Preferences.Default.NumRenderThreads;
 
         this.WhenAnyValue(x => x.PerformanceMonitorEnabled)
@@ -1353,6 +1366,24 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
             {
                 Preferences.Default.PreRender = value;
                 Preferences.Save();
+            })
+            .DisposeWith(_disposables);
+        this.WhenAnyValue(x => x.RenderStatusInTrackBar)
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                Preferences.Default.RenderStatusInTrackBar = value;
+                Preferences.Save();
+            })
+            .DisposeWith(_disposables);
+        this.WhenAnyValue(x => x.PlaySineWhenNoSinger)
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                Preferences.Default.PlaySineWhenNoSinger = value;
+                Preferences.Save();
+                DocManager.Inst.ExecuteCmd(new ValidateProjectNotification());
+                DocManager.Inst.ExecuteCmd(new PreRenderNotification());
             })
             .DisposeWith(_disposables);
         this.WhenAnyValue(x => x.NumRenderThreads)
@@ -1555,7 +1586,7 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
 
     private static bool SupportsOnnxDeviceSelection(string runner)
     {
-        return runner is "DirectML" or "CUDA";
+        return runner is "DirectML" or "CUDA" or "WebGPU";
     }
 
     /// <summary>

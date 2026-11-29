@@ -379,6 +379,12 @@
   <data name="Settings.Render.PreRender.Desc" xml:space="preserve">
     <value>バックグラウンドで事前にオーディオをレンダリングし、再生をスムーズにします</value>
   </data>
+  <data name="Settings.Render.TrackProgress" xml:space="preserve">
+    <value>パートにフレーズのレンダリング進捗を表示する</value>
+  </data>
+  <data name="Settings.Render.SineWhenNoSinger" xml:space="preserve">
+    <value>使用できる歌手がいないときにサイン波で再生する</value>
+  </data>
   <data name="Settings.Render.ThreadCount" xml:space="preserve">
     <value>レンダースレッド数</value>
   </data>
@@ -557,7 +563,16 @@
     <value>新しいプロジェクト</value>
   </data>
   <data name="FilePicker.OverwriteWarning" xml:space="preserve">
-    <value>このフォルダーに同名ファイルが存在するため、上書きされます。</value>
+    <value>このフォルダーには「{0}」が既にあります。上書きしますか？</value>
+  </data>
+  <data name="FilePicker.Overwrite" xml:space="preserve">
+    <value>ファイルを上書き</value>
+  </data>
+  <data name="FilePicker.CreateFolderFailed" xml:space="preserve">
+    <value>フォルダーを作成できませんでした</value>
+  </data>
+  <data name="FilePicker.FolderCreated" xml:space="preserve">
+    <value>フォルダー「{0}」を作成しました</value>
   </data>
   <data name="FilePicker.ImportAudio" xml:space="preserve">
     <value>オーディオをインポート</value>
@@ -1083,6 +1098,9 @@
   </data>
   <data name="EditorMore.Title" xml:space="preserve">
     <value>その他の操作</value>
+  </data>
+  <data name="EditorMore.Save" xml:space="preserve">
+    <value>保存</value>
   </data>
   <data name="EditorMore.SaveAs" xml:space="preserve">
     <value>名前を付けて保存</value>
@@ -1985,7 +2003,6 @@
   <data name="Picker.PartRename.Title" xml:space="preserve"><value>パート名を変更</value></data>
   <data name="Picker.PartRename.Placeholder" xml:space="preserve"><value>パート名を入力</value></data>
   <data name="PartRename.Error.Empty" xml:space="preserve"><value>パート名を入力してください</value></data>
-  <data name="PianoRoll.RenderDisplay.Toggle" xml:space="preserve"><value>歌声の波形とレンダリング進捗を切り替える</value></data>
   <data name="ExportLogs.Title" xml:space="preserve"><value>ログをエクスポート</value></data>
   <data name="ExportLogs.Refresh" xml:space="preserve"><value>ログ一覧を更新</value></data>
   <data name="ExportLogs.Hint" xml:space="preserve"><value>問題調査に使用するログを選択してください。アーカイブには端末情報やファイルパスが含まれる場合があります。共有前に内容をご確認ください。</value></data>

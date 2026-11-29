@@ -177,10 +177,38 @@ namespace OpenUtau.Core {
                     PhonemizerFactory.Get(type);
                 }
             }
+            try {
+                Js.JsPhonemizerFactory.RegisterInstalled();
+            } catch (Exception e) {
+                Log.Error(e, "Failed to search JavaScript phonemizers.");
+            }
             PhonemizerFactory.BuildList();
             stopWatch.Stop();
             Log.Information("Search all plugins: {Elapsed}", stopWatch.Elapsed);
         }
+
+        /// <summary>
+        /// Loads the JavaScript phonemizers of the installed packages again, and gives the tracks
+        /// using one a new instance, so edits to a script take effect without a restart.
+        /// A track whose phonemizer no longer loads keeps its old instance.
+        /// </summary>
+        private void ReloadJsPhonemizers() {
+            try {
+                Js.JsPhonemizerFactory.RegisterInstalled();
+            } catch (Exception e) {
+                Log.Error(e, "Failed to search JavaScript phonemizers.");
+            }
+            PhonemizerFactory.BuildList();
+            foreach (var track in Project.tracks) {
+                if (track.Phonemizer is Js.JsPhonemizer && PhonemizerFactory.Get(track.Phonemizer.Id) is PhonemizerFactory factory) {
+                    track.Phonemizer = factory.Create();
+                }
+            }
+            foreach (var part in Project.parts.OfType<UVoicePart>()) {
+                part.ResetOverridePhonemizers();
+            }
+        }
+
         private void SearchPluginInternal(string path, List<string> result) {
             if (Directory.EnumerateFiles(path, "plugin.txt", SearchOption.TopDirectoryOnly).Any()) {
                 return;
@@ -201,6 +229,8 @@ namespace OpenUtau.Core {
         ValidateOptions? pendingValidate;
         UCommandGroup? savedPoint = null;
         UCommandGroup? autosavedPoint = null;
+        private bool hasUnsavedChangesOutsideUndo;
+        private bool hasChangesOutsideUndoPendingAutoSave;
         private object saveSession = new object();
         public bool Recovered { get; set; } = false; // Flag to not overwrite backup file
 
@@ -223,16 +253,25 @@ namespace OpenUtau.Core {
             return HasOpenUndoGroup ? throw new InvalidOperationException("Cannot capture a save checkpoint inside an undo group.") : new SaveCheckpoint(Project, saveSession, undoQueue.LastOrDefault());
         }
 
-        /// <summary>核查工程引用及装载会话，拒绝旧保存任务提交至新文档。</summary>
+        /// <summary>核查工程引用及保存会话，拒绝历史重置前的保存任务提交结果。</summary>
         public bool IsSaveCheckpointCurrent(SaveCheckpoint checkpoint) {
             ThreadGuard.AssertUi();
             return ReferenceEquals(Project, checkpoint.Project) && ReferenceEquals(saveSession, checkpoint.Session);
         }
 
+        /// <summary>工程内容变更并通过加载通知重置历史后，登记无法由撤销点表示的修改。</summary>
+        public void MarkReloadedProjectDirty()
+        {
+            ThreadGuard.AssertUi();
+            hasUnsavedChangesOutsideUndo = true;
+            hasChangesOutsideUndoPendingAutoSave = true;
+        }
+
         /// <summary>仅按持久化编辑检查点判断是否需要自动保存，不受渲染通知影响。</summary>
         public bool NeedsAutoSave(SaveCheckpoint checkpoint) {
             ThreadGuard.AssertUi();
-            return IsSaveCheckpointCurrent(checkpoint) && !ReferenceEquals(checkpoint.Point, autosavedPoint);
+            return IsSaveCheckpointCurrent(checkpoint) &&
+                (hasChangesOutsideUndoPendingAutoSave || !ReferenceEquals(checkpoint.Point, autosavedPoint));
         }
 
         /// <summary>宿主确认写盘及平台同步成功后提交捕获点；此方法不执行文件读写。</summary>
@@ -241,6 +280,7 @@ namespace OpenUtau.Core {
             if (!IsSaveCheckpointCurrent(checkpoint)) {
                 return false;
             }
+            hasChangesOutsideUndoPendingAutoSave = false;
             if (autoSave) {
                 autosavedPoint = checkpoint.Point;
             } else {
@@ -248,6 +288,7 @@ namespace OpenUtau.Core {
                 Project.Saved = true;
                 savedPoint = checkpoint.Point;
                 autosavedPoint = checkpoint.Point;
+                hasUnsavedChangesOutsideUndo = false;
                 Recovered = false;
                 Publish(new SaveProjectNotification(path));
             }
@@ -256,7 +297,8 @@ namespace OpenUtau.Core {
 
         public bool ChangesSaved {
             get {
-                return (Project.Saved || (Project.tracks.Count <= 1 && Project.parts.Count == 0)) &&
+                return !hasUnsavedChangesOutsideUndo &&
+                    (Project.Saved || (Project.tracks.Count <= 1 && Project.parts.Count == 0)) &&
                     (undoQueue.Count > 0 && savedPoint == undoQueue.Last() || undoQueue.Count == 0 && savedPoint == null) &&
                     !Recovered;
             }
@@ -336,7 +378,7 @@ namespace OpenUtau.Core {
             if (mainThread != Thread.CurrentThread) {
                 // 渲染进度和结果通知正常来自后台，仍由下方统一派发到主线程。
                 if (!synchronousMainThreadDispatch && cmd is not (
-                    ProgressBarNotification or WaveformReadyNotification or
+                    ProgressBarNotification or PhraseRenderStateNotification or WaveformReadyNotification or
                     RealCurvesUpdatedNotification or RealCurveCoverageNotification or PartRenderedNotification)) {
                     Log.Warning("{Command} not on main thread", cmd);
                 }
@@ -366,6 +408,8 @@ namespace OpenUtau.Core {
                     pendingValidate = null;
                     savedPoint = null;
                     autosavedPoint = null;
+                    hasUnsavedChangesOutsideUndo = false;
+                    hasChangesOutsideUndoPendingAutoSave = false;
                     Project = notification.project;
                     playPosTick = 0;
                     rangeStartTick = 0;
@@ -400,6 +444,9 @@ namespace OpenUtau.Core {
                 } else if (cmd is SingersChangedNotification) {
                     SingerManager.Inst.SearchAllSingers();
                     SingerManager.Inst.ReleaseSingersNotInUse(Project);
+                } else if (cmd is PackagesChangedNotification) {
+                    ReloadJsPhonemizers();
+                    ValidateAndRefresh();
                 } else if (cmd is ValidateProjectNotification) {
                     ValidateAndRefresh();
                 } else if (cmd is SingersRefreshedNotification || cmd is OtoChangedNotification) {

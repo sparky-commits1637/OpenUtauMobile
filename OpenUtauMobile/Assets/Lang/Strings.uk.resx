@@ -320,6 +320,12 @@
   <data name="Settings.Render.PreRender.Desc" xml:space="preserve">
     <value>Попередньо рендерить аудіо у фоновому режимі для плавнішого відтворення</value>
   </data>
+  <data name="Settings.Render.TrackProgress" xml:space="preserve">
+    <value>Показувати поступ рендерингу фраз у кліпах</value>
+  </data>
+  <data name="Settings.Render.SineWhenNoSinger" xml:space="preserve">
+    <value>Відтворювати синусоїдальний тон, якщо голос недоступний</value>
+  </data>
   <data name="Settings.Render.ThreadCount" xml:space="preserve">
     <value>Кількість потоків рендерингу</value>
   </data>
@@ -486,7 +492,16 @@
     <value>Новий проєкт</value>
   </data>
   <data name="FilePicker.OverwriteWarning" xml:space="preserve">
-    <value>У цій теці вже є файл із такою назвою. Його буде перезаписано.</value>
+    <value>У цій теці вже є файл «{0}». Перезаписати його?</value>
+  </data>
+  <data name="FilePicker.Overwrite" xml:space="preserve">
+    <value>Перезаписати файл</value>
+  </data>
+  <data name="FilePicker.CreateFolderFailed" xml:space="preserve">
+    <value>Не вдалося створити теку</value>
+  </data>
+  <data name="FilePicker.FolderCreated" xml:space="preserve">
+    <value>Теку «{0}» створено</value>
   </data>
   <data name="FilePicker.ImportAudio" xml:space="preserve">
     <value>Імпорт аудіо</value>
@@ -1006,6 +1021,9 @@
   </data>
   <data name="EditorMore.Title" xml:space="preserve">
     <value>Додаткові дії</value>
+  </data>
+  <data name="EditorMore.Save" xml:space="preserve">
+    <value>Зберегти</value>
   </data>
   <data name="EditorMore.SaveAs" xml:space="preserve">
     <value>Зберегти як</value>
@@ -1944,7 +1962,6 @@
   <data name="Picker.PartRename.Title" xml:space="preserve"><value>Перейменувати фрагмент</value></data>
   <data name="Picker.PartRename.Placeholder" xml:space="preserve"><value>Введіть назву фрагмента</value></data>
   <data name="PartRename.Error.Empty" xml:space="preserve"><value>Назва фрагмента не може бути порожньою</value></data>
-  <data name="PianoRoll.RenderDisplay.Toggle" xml:space="preserve"><value>Перемкнути хвилю вокалу та поступ рендерингу</value></data>
   <data name="ExportLogs.Title" xml:space="preserve"><value>Експорт журналів</value></data>
   <data name="ExportLogs.Refresh" xml:space="preserve"><value>Оновити список журналів</value></data>
   <data name="ExportLogs.Hint" xml:space="preserve"><value>Виберіть журнали для діагностики. Архів може містити відомості про пристрій і шляхи до файлів — перевірте його перед поширенням.</value></data>

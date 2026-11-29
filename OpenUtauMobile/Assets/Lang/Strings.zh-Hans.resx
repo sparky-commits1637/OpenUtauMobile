@@ -379,6 +379,12 @@
   <data name="Settings.Render.PreRender.Desc" xml:space="preserve">
     <value>启用后将在后台提前渲染音频，提升播放流畅度</value>
   </data>
+  <data name="Settings.Render.TrackProgress" xml:space="preserve">
+    <value>在分片内显示乐句渲染进度</value>
+  </data>
+  <data name="Settings.Render.SineWhenNoSinger" xml:space="preserve">
+    <value>歌手不可用时播放正弦音</value>
+  </data>
   <data name="Settings.Render.ThreadCount" xml:space="preserve">
     <value>渲染线程数</value>
   </data>
@@ -557,7 +563,16 @@
     <value>新工程</value>
   </data>
   <data name="FilePicker.OverwriteWarning" xml:space="preserve">
-    <value>当前目录已存在同名文件，将覆盖</value>
+    <value>当前目录已存在“{0}”。要覆盖这个文件吗？</value>
+  </data>
+  <data name="FilePicker.Overwrite" xml:space="preserve">
+    <value>覆盖文件</value>
+  </data>
+  <data name="FilePicker.CreateFolderFailed" xml:space="preserve">
+    <value>新建文件夹失败</value>
+  </data>
+  <data name="FilePicker.FolderCreated" xml:space="preserve">
+    <value>已创建文件夹“{0}”</value>
   </data>
   <data name="FilePicker.ImportAudio" xml:space="preserve">
     <value>导入音频</value>
@@ -1083,6 +1098,9 @@
   </data>
   <data name="EditorMore.Title" xml:space="preserve">
     <value>更多操作</value>
+  </data>
+  <data name="EditorMore.Save" xml:space="preserve">
+    <value>保存</value>
   </data>
   <data name="EditorMore.SaveAs" xml:space="preserve">
     <value>另存为</value>
@@ -1989,7 +2007,6 @@
   <data name="Picker.PartRename.Title" xml:space="preserve"><value>重命名分片</value></data>
   <data name="Picker.PartRename.Placeholder" xml:space="preserve"><value>输入分片名称</value></data>
   <data name="PartRename.Error.Empty" xml:space="preserve"><value>分片名称不能为空</value></data>
-  <data name="PianoRoll.RenderDisplay.Toggle" xml:space="preserve"><value>切换歌声波形与渲染进度</value></data>
   <data name="ExportLogs.Title" xml:space="preserve"><value>导出日志</value></data>
   <data name="ExportLogs.Refresh" xml:space="preserve"><value>刷新日志列表</value></data>
   <data name="ExportLogs.Hint" xml:space="preserve"><value>选择要用于问题排查的日志。导出的压缩包可能包含设备和文件路径信息，请在分享前确认内容。</value></data>

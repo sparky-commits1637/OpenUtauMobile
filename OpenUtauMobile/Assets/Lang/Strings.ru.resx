@@ -320,6 +320,12 @@
   <data name="Settings.Render.PreRender.Desc" xml:space="preserve">
     <value>Заранее рендерит аудио в фоне для более плавного воспроизведения</value>
   </data>
+  <data name="Settings.Render.TrackProgress" xml:space="preserve">
+    <value>Показывать ход рендеринга фраз в клипах</value>
+  </data>
+  <data name="Settings.Render.SineWhenNoSinger" xml:space="preserve">
+    <value>Воспроизводить синусоидальный тон, если голос недоступен</value>
+  </data>
   <data name="Settings.Render.ThreadCount" xml:space="preserve">
     <value>Количество потоков рендеринга</value>
   </data>
@@ -486,7 +492,16 @@
     <value>Новый проект</value>
   </data>
   <data name="FilePicker.OverwriteWarning" xml:space="preserve">
-    <value>В этой папке уже есть файл с таким именем. Он будет перезаписан.</value>
+    <value>В этой папке уже есть файл «{0}». Перезаписать его?</value>
+  </data>
+  <data name="FilePicker.Overwrite" xml:space="preserve">
+    <value>Перезаписать файл</value>
+  </data>
+  <data name="FilePicker.CreateFolderFailed" xml:space="preserve">
+    <value>Не удалось создать папку</value>
+  </data>
+  <data name="FilePicker.FolderCreated" xml:space="preserve">
+    <value>Папка «{0}» создана</value>
   </data>
   <data name="FilePicker.ImportAudio" xml:space="preserve">
     <value>Импорт аудио</value>
@@ -1006,6 +1021,9 @@
   </data>
   <data name="EditorMore.Title" xml:space="preserve">
     <value>Дополнительные действия</value>
+  </data>
+  <data name="EditorMore.Save" xml:space="preserve">
+    <value>Сохранить</value>
   </data>
   <data name="EditorMore.SaveAs" xml:space="preserve">
     <value>Сохранить как</value>
@@ -1944,7 +1962,6 @@
   <data name="Picker.PartRename.Title" xml:space="preserve"><value>Переименовать фрагмент</value></data>
   <data name="Picker.PartRename.Placeholder" xml:space="preserve"><value>Введите название фрагмента</value></data>
   <data name="PartRename.Error.Empty" xml:space="preserve"><value>Название фрагмента не может быть пустым</value></data>
-  <data name="PianoRoll.RenderDisplay.Toggle" xml:space="preserve"><value>Переключить волну вокала и ход рендеринга</value></data>
   <data name="ExportLogs.Title" xml:space="preserve"><value>Экспорт журналов</value></data>
   <data name="ExportLogs.Refresh" xml:space="preserve"><value>Обновить список журналов</value></data>
   <data name="ExportLogs.Hint" xml:space="preserve"><value>Выберите журналы для диагностики. Архив может содержать сведения об устройстве и пути к файлам — проверьте его перед отправкой.</value></data>

@@ -13,6 +13,7 @@ using IconPacks.Avalonia.PhosphorIcons;
 using NAudio.Wave;
 using OpenUtau.Core;
 using OpenUtau.Core.Format;
+using OpenUtau.Core.Render;
 using OpenUtau.Core.Ustx;
 using OpenUtau.Core.Util;
 using OpenUtauMobile.Controls;
@@ -59,13 +60,14 @@ public readonly record struct PartResizeHandleHit(UPart Part, PartResizeEdge Edg
 public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, IDisposable, IEditorViewport
 {
     private readonly Services.NoteExtraction.NoteExtractionAction noteExtraction = new();
+    // 编辑器存活期间保留渲染状态，编曲画布离开可视树时仍接收通知。
+    private readonly Dictionary<UVoicePart, HashSet<RenderPhrase>> _renderedPhrases = [];
     // ── 内部状态 ────────────────────────────────────────────────────────
     private readonly Action<UVoicePart, int>? _onRequestEditLyric;
     private readonly Action<UVoicePart, UNote, int>? _onRequestEditPhoneme;
     private readonly ProjectOpenOptions _projectOpenOptions;
     private bool _loadStarted;
-    private bool _projectLoaded;
-    private DocManager.SaveCheckpoint? _saveOwner;
+    private UProject? _loadedProject;
     private PreparedProject? _preparedProject;
     private bool _disposed;
     private readonly TaskCompletionSource<bool> _projectLoadCompletion =
@@ -266,6 +268,11 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     private readonly CompositeDisposable _disposables = [];
 
     public event Action? RequestInvalidateVisual; // 请求视图重绘事件，供 PianoRollViewModel 调用，通知 PartsCanvas 刷新显示
+    internal event Action? PhraseProgressChanged;
+
+    /// <summary>查询当前分片中已完成渲染的乐句。</summary>
+    internal bool IsPhraseRendered(UVoicePart part, RenderPhrase phrase) =>
+        _renderedPhrases.TryGetValue(part, out var phrases) && phrases.Contains(phrase);
 
     public EditorViewModel(MainViewModel navigator, ProjectOpenOptions? projectOpenOptions = null)
         : this(navigator, projectOpenOptions, null)
@@ -547,8 +554,8 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
 
     private async Task AutoSaveProjectAsync()
     {
-        if (!_disposed && _projectLoaded && !IsSavingProject && _saveOwner is { } owner)
-            await ProjectSaveCoordinator.Inst.AutoSaveAsync(owner);
+        if (OwnsSaveDocument() && !IsSavingProject)
+            await ProjectSaveCoordinator.Inst.AutoSaveAsync(_loadedProject!);
     }
 
     /// <summary>
@@ -571,8 +578,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             if (prepared.RepairedPhonemizers) DocManager.Inst.ExecuteCmd(new ValidateProjectNotification());
             DocManager.Inst.Recovered = false;
             DocManager.Inst.ExecuteCmd(new SeekPlayPosTickNotification(0));
-            _projectLoaded = true;
-            _saveOwner = DocManager.Inst.CaptureSaveCheckpoint();
+            _loadedProject = project;
             loadSucceeded = true;
             PlaybackTimer.Start();
             _autoSaveTimer?.Start();
@@ -611,6 +617,15 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
 
     public void OnNext(UCommand cmd, bool isUndo)
     {
+        switch (cmd)
+        {
+            case PhraseRenderStateNotification state:
+                UpdatePhraseRenderState(state);
+                return;
+            case RebuildPhraseBlocksNotification rebuild:
+                RebuildPhraseProgress(rebuild.Part);
+                return;
+        }
         if (cmd is not SetPlayPosTickNotification and not SeekPlayPosTickNotification and not ProgressBarNotification)
             RunOnUiThread(RefreshHistoryState);
         // TODO: 一定要发到UI线程吗？:不需要！docman已经做了
@@ -673,6 +688,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                 });
                 break;
             case LoadProjectNotification loadProjectNotification:
+                _renderedPhrases.Clear();
                 // 添加最近打开的项目
                 Preferences.AddRecentFileIfEnabled(loadProjectNotification.project.FilePath);
                 RunOnUiThread(() =>
@@ -682,7 +698,21 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                     RequestInvalidateVisual?.Invoke();
                 });
                 break;
-            case PartCommand:
+            case TrackChangeSingerCommand singer:
+                ResetTrackPhraseProgress(singer.track);
+                break;
+            case TrackChangeRenderSettingCommand renderer:
+                ResetTrackPhraseProgress(renderer.track);
+                break;
+            case RemoveTrackCommand removeTrack when !isUndo:
+                foreach (var removed in removeTrack.removedParts.OfType<UVoicePart>())
+                    _renderedPhrases.Remove(removed);
+                break;
+            case PartCommand partCommand:
+                UPart previousPart = partCommand is ReplacePartCommand replace && isUndo ? replace.newPart : partCommand.part;
+                if (previousPart is UVoicePart voicePart && (partCommand is MovePartCommand or ReplacePartCommand ||
+                    (isUndo ? partCommand is AddPartCommand : partCommand is RemovePartCommand)))
+                    _renderedPhrases.Remove(voicePart);
                 RunOnUiThread(() =>
                 {
                     UPart[] remainingSelection = SelectedParts
@@ -722,6 +752,48 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         {
             RefreshDocumentViewportLimits();
         }
+    }
+
+    /// <summary>分句重建后，按上游规则沿用哈希一致的已渲染状态。</summary>
+    private void RebuildPhraseProgress(UVoicePart part)
+    {
+        if (_renderedPhrases.TryGetValue(part, out var previous) && previous.Count > 0)
+        {
+            HashSet<ulong> hashes = [.. previous.Select(phrase => phrase.hash)];
+            _renderedPhrases[part] = [.. part.renderPhrases.Where(phrase => hashes.Contains(phrase.hash))];
+        }
+        PhraseProgressChanged?.Invoke();
+    }
+
+    /// <summary>忽略过期乐句的完成通知，按当前分句更新显示状态。</summary>
+    private void UpdatePhraseRenderState(PhraseRenderStateNotification state)
+    {
+        if (!DocManager.Inst.Project.parts.Contains(state.Part)) return;
+        if (!_renderedPhrases.TryGetValue(state.Part, out var rendered))
+        {
+            if (!state.Rendered) return;
+            _renderedPhrases[state.Part] = rendered = [];
+        }
+        bool changed = false;
+        foreach (RenderPhrase phrase in state.Part.renderPhrases)
+        {
+            bool matches = state.Phrase is { } exact ? ReferenceEquals(phrase, exact)
+                : phrase.position < state.EndTick && phrase.end > state.StartTick;
+            if (!matches) continue;
+            changed |= state.Rendered ? rendered.Add(phrase) : rendered.Remove(phrase);
+            if (state.Phrase != null) break;
+        }
+        if (changed) PhraseProgressChanged?.Invoke();
+    }
+
+    /// <summary>切换轨道的渲染输入后，清除该轨道各分片的旧渲染状态。</summary>
+    private void ResetTrackPhraseProgress(UTrack track)
+    {
+        foreach (var part in DocManager.Inst.Project.parts.OfType<UVoicePart>())
+        {
+            if (part.trackNo == track.TrackNo) _renderedPhrases.Remove(part);
+        }
+        PhraseProgressChanged?.Invoke();
     }
 
     private static void RunOnUiThread(Action action)
@@ -846,6 +918,9 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             case EditorMoreAction.SaveAsTemplate:
                 await SaveAsTemplateAsync();
                 break;
+            case EditorMoreAction.Save:
+                _ = Save();
+                break;
             case EditorMoreAction.SaveAs:
                 _ = SaveFromInputAsync(true);
                 break;
@@ -926,6 +1001,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             {
                 // 当前工程的修改与命令通知保持在 UI 线程。
                 Formats.ImportTracks(project, loadedProjects, viewModel.UseSourceTiming);
+                DocManager.Inst.MarkReloadedProjectDirty();
                 return Task.CompletedTask;
             });
             // 加载弹窗完全关闭后，按桌面顺序检查所有轨道的音色与导入人声模式。
@@ -1198,9 +1274,9 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     #region 命中测试
 
     /// <summary>
-    /// 命中已选中分片的顶部移动手柄，包含窄分片向右扩展的完整触摸区域。
+    /// 命中可用于拖动的已选中分片标签，优先匹配绘制在上层的标签。
     /// </summary>
-    public UPart? HitTestMoveHandle(Point canvasPoint)
+    public UPart? HitTestMoveLabel(Point canvasPoint)
     {
         if (canvasPoint.X < 0 || canvasPoint.X >= TrackAreaWidth ||
             canvasPoint.Y < 0 || canvasPoint.Y >= TrackAreaHeight) return null;
@@ -1210,8 +1286,10 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             UPart part = parts[i];
             if (!SelectedParts.Contains(part)) continue;
             PartLayout layout = PartLayout.Calculate(TickToCanvasX(part.position), TrackNoToCanvasY(part.trackNo),
-                part.Duration * TickWidth, TrackHeight, true, TrackAreaWidth);
-            if (layout.MoveHit.Width > 0 && layout.MoveHit.Contains(canvasPoint)) return part;
+                part.Duration * TickWidth, TrackHeight, true);
+            if (!layout.Frame.Contains(canvasPoint)) continue;
+            Rect tab = layout.GetLabelTab(TrackAreaWidth, PartLayout.GetSelectedLabelText(part.DisplayName));
+            if (tab.Width > 0 && layout.GetLabelMoveHit(tab).Contains(canvasPoint)) return part;
         }
         return null;
     }
@@ -1294,7 +1372,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     public void OnGestureTap(Point point)
     {
         InterruptPanMotionIfRunning();
-        UPart? hitTestPart = HitTestMoveHandle(point) ?? HitTestPart(point);
+        UPart? hitTestPart = HitTestMoveLabel(point) ?? HitTestPart(point);
         switch (TrackEditMode)
         {
             case TrackEditMode.Normal:
@@ -1339,7 +1417,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     public void OnGestureDoubleTap(Point point)
     {
         InterruptPanMotionIfRunning();
-        UPart? hit = HitTestMoveHandle(point) ?? HitTestPart(point);
+        UPart? hit = HitTestMoveLabel(point) ?? HitTestPart(point);
         switch (TrackEditMode)
         {
             case TrackEditMode.Normal:
@@ -1390,8 +1468,8 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         }
 
         _inputState = TrackInputState.Idle;
-        // 顶部移动区域优先，避免窄分片的时长调整命中区吞掉移动手柄。
-        UPart? moveHit = HitTestMoveHandle(point);
+        // 标签优先，避免宽出的触摸调整区吞掉标签的拖动手势。
+        UPart? moveHit = HitTestMoveLabel(point);
         PartResizeHandleHit? resizeHit = moveHit == null && SelectedParts.Count > 0 ? HitTestResizeHandle(point) : null;
         if (resizeHit.HasValue)
         {
@@ -1407,7 +1485,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             return;
         }
 
-        // 只有从顶部手柄开始的手势才能移动分片。
+        // 从标签开始拖动选中的分片。
         if (moveHit != null)
         {
             _inputState = TrackInputState.MovingParts;
@@ -2332,6 +2410,10 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         }
     }
 
+    /// <summary>工程存在进行中的手动保存或尚未持久化的编辑时提示用户。</summary>
+    internal bool RequiresCloseConfirmation => IsSavingProject ||
+        (OwnsSaveDocument() && (!DocManager.Inst.ChangesSaved || DocManager.Inst.HasOpenUndoGroup));
+
     /// <summary>
     /// 确认是否可以退出当前工程。
     /// </summary>
@@ -2340,7 +2422,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     {
         if (_manualSaveTask != null && !await _manualSaveTask) return false;
         // 同步格式读取器会继续运行；离开后丢弃结果，返回操作不等待读取。
-        if (!_projectLoaded) return true;
+        if (_loadedProject == null) return true;
         if (!OwnsSaveDocument()) return false;
         if (DocManager.Inst.ChangesSaved)
         {
