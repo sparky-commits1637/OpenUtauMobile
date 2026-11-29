@@ -194,7 +194,7 @@ jobs:
             SIGN=(-p:AndroidKeyStore=true "-p:AndroidSigningKeyStore=$KS_FILE" -p:AndroidSigningKeyAlias=openutau
                   -p:AndroidSigningStorePass=env:KS_PASS -p:AndroidSigningKeyPass=env:KS_PASS)
           fi
-          dotnet build OpenUtauMobile.Android/OpenUtauMobile.Android.csproj "-p:RuntimeIdentifiers=android-arm64%3Bandroid-arm%3Bandroid-x64" -p:ApplicationId=pers.vocoder712.openutaumobile.canary.resampler \
+          dotnet publish OpenUtauMobile.Android/OpenUtauMobile.Android.csproj -c Release "-p:RuntimeIdentifiers=android-arm64%3Bandroid-arm%3Bandroid-x64" -p:AndroidCreatePackagePerAbi=false -p:ApplicationId=pers.vocoder712.openutaumobile.canary.resampler \
             -p:Version=1.5.0 -p:BuildNumber=$((20000 + GITHUB_RUN_NUMBER)) \
             -p:SourceCommit="${GITHUB_SHA::7}" -p:ActionRunId="$GITHUB_RUN_ID" "${SIGN[@]}"
 
