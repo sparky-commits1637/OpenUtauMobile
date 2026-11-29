@@ -202,9 +202,23 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/release.keystore"
 
+      - name: Pick the universal APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "All APKs produced:"
+          find OpenUtauMobile.Android/bin -name '*.apk' -exec ls -la {} \;
+          mkdir -p out
+          apk=$(find OpenUtauMobile.Android/bin -name '*-Signed.apk' -printf '%s %p\n' | sort -n | tail -n1 | cut -d' ' -f2-)
+          if [ -z "$apk" ]; then apk=$(find OpenUtauMobile.Android/bin -name '*.apk' -printf '%s %p\n' | sort -n | tail -n1 | cut -d' ' -f2-); fi
+          test -n "$apk"
+          cp "$apk" out/OpenUtauMobile-android-universal.apk
+          echo "ABIs inside:"
+          unzip -l out/OpenUtauMobile-android-universal.apk | grep -oE 'lib/[a-z0-9_-]+/' | sort | uniq -c
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: OpenUtauMobile-android-universal
-          path: OpenUtauMobile.Android/bin/Release/**/*.apk
+          path: out/OpenUtauMobile-android-universal.apk
           if-no-files-found: error
