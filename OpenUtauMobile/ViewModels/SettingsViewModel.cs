@@ -308,6 +308,17 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
     [Reactive]
     public ThemeOption? SelectedThemeOption { get; set; }
 
+    /// <summary>主题风格选项（Material / OpenUtau PC）。</summary>
+    public IReadOnlyList<ThemeColorModeOption> AvailableThemeStyles { get; } =
+        OpenUtauMobile.Themes.OpenUtauMobile.Runtime.Generation.ThemeStyles.All
+            .Select((s, i) => new ThemeColorModeOption(i, s.Name)).ToList();
+
+    [Reactive]
+    public ThemeColorModeOption? SelectedThemeStyle { get; set; }
+
+    public string ThemeStyleTitle => Helpers.LocalizedText.S("Settings.Appearance.ThemeStyle", "Theme style");
+    public string ThemeStyleDesc => Helpers.LocalizedText.S("Settings.Appearance.ThemeStyle.Desc", "Pick a look. \"OpenUtau PC\" copies the desktop app's colors and has its own light and dark versions; use the Theme option above to choose light, dark or follow system.");
+
     /// <summary>主题色模式选项。</summary>
     public IReadOnlyList<ThemeColorModeOption> AvailableThemeColorModes { get; } = new List<ThemeColorModeOption>
     {
@@ -1487,6 +1498,22 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
                     Application.Current.RequestedThemeVariant = ToThemeVariant(opt.Value);
                     ThemeManagerV2.OnThemeVariantChanged();
                 }
+            })
+            .DisposeWith(_disposables);
+
+        int styleIndex = Math.Max(0, OpenUtauMobile.Themes.OpenUtauMobile.Runtime.Generation.ThemeStyles.All
+            .Select(t => t.Id).ToList().IndexOf(Preferences.Default.ThemeStyleId));
+        SelectedThemeStyle = AvailableThemeStyles[styleIndex];
+        this.WhenAnyValue(x => x.SelectedThemeStyle)
+            .WhereNotNull()
+            .DistinctUntilChanged(option => option.Value)
+            .Skip(1)
+            .Subscribe(opt =>
+            {
+                string id = OpenUtauMobile.Themes.OpenUtauMobile.Runtime.Generation.ThemeStyles.All[opt.Value].Id;
+                Preferences.Default.ThemeStyleId = id;
+                Preferences.Save();
+                ThemeManagerV2.ApplyStyle(id);
             })
             .DisposeWith(_disposables);
 

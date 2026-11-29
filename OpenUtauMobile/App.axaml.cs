@@ -34,6 +34,7 @@ public partial class App : Application
 
         ServiceHub.SystemAccentColorProvider ??= new DefaultSystemAccentColorProvider();
 
+        OpenUtauMobile.Themes.OpenUtauMobile.Runtime.Generation.ThemeStyles.CurrentId = Preferences.Default.ThemeStyleId;
         // Initialize runtime theme resources before creating UI.
         ThemeManagerV2.Initialize();
         ThemeManagerV2.ApplyConfiguredTheme(ServiceHub.SystemAccentColorProvider, out _, out _);

@@ -1217,6 +1217,25 @@
                                     </StackPanel>
                                 </Border>
 
+                                <!-- 主题风格 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle" Text="{Binding ThemeStyleTitle}" />
+                                            <TextBlock Classes="PlaceholderText" Text="{Binding ThemeStyleDesc}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding AvailableThemeStyles}"
+                                                  SelectedItem="{Binding SelectedThemeStyle, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:ThemeColorModeOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Border>
+
                                 <!-- 主题色选择 -->
                                 <Border Classes="SettingCard">
                                     <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
