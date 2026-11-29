@@ -110,11 +110,6 @@ public static class ThemeGenerator
             semantic["Sem.Color." + background + "StatePressed"] = Blend(surface, ink, Tokens.Semantic.StateOpacityTokens.Pressed);
         }
 
-        // 小节线颜色：默认沿用原先的 Primary(暗)/Secondary(亮)，主题风格可单独覆盖。
-        semantic["Sem.Color.GridBar"] = variant == ThemeVariant.Dark
-            ? semantic["Sem.Color.Primary"]
-            : semantic["Sem.Color.Secondary"];
-
         return new ThemeScheme(new ThemePalette(seed, variant, corePalette), semantic);
     }
 

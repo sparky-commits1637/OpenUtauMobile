@@ -9,7 +9,7 @@
     <SolidColorBrush x:Key="Sem.Color.Singer.Unknown" Color="#7A7F88" />
 
     <!-- 小节线 -->
-    <Pen x:Key="Sem.Pen.Grid.Bar" Brush="{DynamicResource Sem.Color.GridBar}" Thickness="1.5" />
+    <Pen x:Key="Sem.Pen.Grid.Bar" Brush="{DynamicResource Sem.Color.Secondary}" Thickness="1.5" />
     <!-- 节拍线 -->
     <Pen x:Key="Sem.Pen.Grid.Beat" Brush="{DynamicResource Sem.Color.OutlineVariant}" Thickness="1" />
     <!-- 吸附线 -->

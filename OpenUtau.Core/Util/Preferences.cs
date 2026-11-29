@@ -447,8 +447,6 @@ namespace OpenUtau.Core.Util {
             /// Current selected preset id; empty when manually adjusted.
             /// </summary>
             public string ThemeColorPresetId = "tianyi";
-            /// <summary>Theme style id ("default" = Material generated, "openutau-pc" = OpenUtau desktop look).</summary>
-            public string ThemeStyleId = "default";
             /// <summary>
             /// 上一次打开工程文件的目录
             /// </summary>

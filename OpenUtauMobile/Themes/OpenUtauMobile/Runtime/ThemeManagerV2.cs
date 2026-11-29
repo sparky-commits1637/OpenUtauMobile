@@ -13,7 +13,6 @@ public static class ThemeManagerV2
 {
     private static readonly ThemeResourceBridge ResourceBridge = new();
     private static ThemeVariant? _currentVariant;
-    private static string? _currentStyle;
 
     private static readonly IReadOnlyDictionary<string, string> LegacyBrushAliases = new Dictionary<string, string>
     {
@@ -99,7 +98,7 @@ public static class ThemeManagerV2
     {
         Color seed = ThemeSeedResolver.ResolveSeed(provider, out source, out fallbackReason);
         ThemeVariant variant = Application.Current?.ActualThemeVariant ?? ThemeVariant.Default;
-        if (seed == CurrentSeed && variant == _currentVariant && _currentStyle == ThemeStyles.CurrentId)
+        if (seed == CurrentSeed && variant == _currentVariant)
         {
             return seed;
         }
@@ -117,14 +116,12 @@ public static class ThemeManagerV2
 
         CurrentSeed = seed;
         _currentVariant = variant;
-        _currentStyle = ThemeStyles.CurrentId;
 
-        ThemeStyles.ApplyShapeResources();
-        ThemeScheme scheme = Styled(ThemeGenerator.Generate(seed, variant), variant);
+        ThemeScheme scheme = ThemeGenerator.Generate(seed, variant);
         ResourceBridge.EnsureAttached(Application.Current);
         foreach (ThemeVariant paletteVariant in new[] { ThemeVariant.Default, ThemeVariant.Light, ThemeVariant.Dark })
         {
-            ThemeScheme palette = paletteVariant == variant ? scheme : Styled(ThemeGenerator.Generate(seed, paletteVariant), paletteVariant);
+            ThemeScheme palette = paletteVariant == variant ? scheme : ThemeGenerator.Generate(seed, paletteVariant);
             ResourceBridge.ApplySemanticBrushes(palette.SemanticColors, paletteVariant);
         }
 
@@ -139,19 +136,6 @@ public static class ThemeManagerV2
         MessageBus.Current.SendMessage(new ThemeChangedEvent());
     }
 
-
-    private static ThemeScheme Styled(ThemeScheme scheme, ThemeVariant variant) =>
-        ThemeStyles.CurrentId == ThemeStyles.DefaultId
-            ? scheme
-            : new ThemeScheme(scheme.Palette, ThemeStyles.Apply(scheme.SemanticColors, variant));
-
-    /// <summary>切换主题风格后重新应用。</summary>
-    public static void ApplyStyle(string styleId)
-    {
-        ThemeStyles.CurrentId = styleId;
-        if (Application.Current is null) return;
-        ApplyGlobalTheme(CurrentSeed, Application.Current.ActualThemeVariant);
-    }
 
     public static void OnThemeVariantChanged()
     {
