@@ -177,14 +177,18 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
                 {
                     ProgressPercent = 100;
                     InitState = L.S("Splash.Complete");
-                    Navigator.CompleteStartup(new HomeViewModel(Navigator));
-                    // 启动后在后台检查一次更新，失败时静默。
-                    _ = Services.UpdateCheckService.CheckOnStartupAsync();
-                    PluginLoadErrorReporter.Instance.ShowPendingErrors();
-                    if (pendingDeletionFailures > 0)
-                        ToastService.Enqueue(L.S("PluginManager.PendingDeletionFailed"));
-                    if (pendingDataClearFailures > 0)
-                        ToastService.Enqueue(L.S("PluginDetails.DataClearFailed"));
+                    // 启动动画停在完整 Logo 等待加载；加载完成后继续播放，并在动画遮挡期间切换到主页。
+                    Controls.IntroOverlay.RequestFinish(() =>
+                    {
+                        Navigator.CompleteStartup(new HomeViewModel(Navigator));
+                        // 启动后在后台检查一次更新，失败时静默。
+                        _ = Services.UpdateCheckService.CheckOnStartupAsync();
+                        PluginLoadErrorReporter.Instance.ShowPendingErrors();
+                        if (pendingDeletionFailures > 0)
+                            ToastService.Enqueue(L.S("PluginManager.PendingDeletionFailed"));
+                        if (pendingDataClearFailures > 0)
+                            ToastService.Enqueue(L.S("PluginDetails.DataClearFailed"));
+                    });
                 });
             }
             catch (OperationCanceledException)
@@ -197,6 +201,7 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
                 PostToUI(() =>
                 {
                     InitState = L.S("Splash.Failed");
+                    Controls.IntroOverlay.Abort();
                     // 初始化可能尚未注册 DocManager 订阅者，直接显示启动错误。
                     ErrorDialogService.Show(new ErrorDialogViewModel(new ErrorMessageNotification(e)));
                     PluginLoadErrorReporter.Instance.ShowPendingErrors();

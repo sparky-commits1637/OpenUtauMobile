@@ -34,6 +34,7 @@ public partial class MainView : UserControl
     {
         base.OnAttachedToVisualTree(e);
         WarningOverlay.SetPresentationReady(PageHost.Content is ViewModelBase and not SplashScreenViewModel);
+        IntroOverlay.Start(PageHost, DataContext is MainViewModel { CurrentViewModel: SplashScreenViewModel });
         // Android 的 Material You 色值在 TopLevel 建立后才可由平台设置读取。
         App.RefreshSystemThemeColor();
         if (TopLevel.GetTopLevel(this) is { } validationHost)
