@@ -47,6 +47,12 @@
                                             Command="{Binding ConfirmCommand}">
                                         <Button.CommandParameter><vm:EditorMoreAction>BatchEdit</vm:EditorMoreAction></Button.CommandParameter>
                                     </Button>
+                                    <Button Classes="tonal" HorizontalAlignment="Stretch"
+                                            MinHeight="{x:Static semantic:InteractionTokens.TouchTarget}"
+                                            Content="{Binding BatchSingerLabel}"
+                                            Command="{Binding ConfirmCommand}">
+                                        <Button.CommandParameter><vm:EditorMoreAction>BatchSinger</vm:EditorMoreAction></Button.CommandParameter>
+                                    </Button>
                                     <!-- 强制重新渲染：清空渲染缓存后重新渲染，解决预览声音过期 -->
                                     <Button Classes="tonal" HorizontalAlignment="Stretch"
                                             MinHeight="{x:Static semantic:InteractionTokens.TouchTarget}"

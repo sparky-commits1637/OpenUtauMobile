@@ -818,6 +818,32 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         await ExecuteEditorActionAsync(action);
     }
 
+    /// <summary>勾选若干轨道，选择一个歌手，并逐轨套用（沿用单轨切换歌手的全部逻辑）。</summary>
+    private async Task BatchSetSingerAsync()
+    {
+        if (_disposed || IsLoadingProject || DocManager.Inst.HasOpenUndoGroup) return;
+        UProject project = DocManager.Inst.Project;
+        if (project.tracks.Count == 0) return;
+        BatchSingerViewModel picker = new(project.tracks);
+        List<UTrack>? chosen = await Dispatcher.UIThread.InvokeAsync(() =>
+            PopupService.Show<List<UTrack>?>(new BatchSingerPopup(), picker));
+        if (chosen is not { Count: > 0 }) return;
+
+        USinger? singer = await TrackHeaderService.Inst.PickSingerAsync(null);
+        if (singer == null || !ReferenceEquals(project, DocManager.Inst.Project)) return;
+
+        int done = 0;
+        foreach (UTrack track in chosen)
+        {
+            if (_disposed || !project.tracks.Contains(track)) continue;
+            using TrackHeaderViewModel header = new(track);
+            await header.SetSingerAsync(singer);
+            done++;
+        }
+        ToastService.Enqueue(string.Format(
+            LocalizedText.S("BatchSinger.Done", "Singer set on {0} track(s)"), done));
+    }
+
     /// <summary>清空渲染缓存后重新渲染整个工程，用于预览声音过期时强制刷新。</summary>
     private async Task ForceRerenderAsync()
     {
@@ -841,6 +867,9 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                 break;
             case EditorMoreAction.ForceRerender:
                 await ForceRerenderAsync();
+                break;
+            case EditorMoreAction.BatchSinger:
+                await BatchSetSingerAsync();
                 break;
             case EditorMoreAction.ExpressionGraphs:
                 if (_disposed || IsLoadingProject || Navigator.CurrentViewModel != this) break;

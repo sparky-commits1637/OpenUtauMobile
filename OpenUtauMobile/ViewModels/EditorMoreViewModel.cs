@@ -18,13 +18,16 @@ public enum EditorMoreAction
     ExpressionGraphs,
     BatchEdit,
     ExportPianoRollVideo, // 导出钢琴卷帘视频
-    ForceRerender // 清空渲染缓存并重新渲染
+    ForceRerender, // 清空渲染缓存并重新渲染
+    BatchSinger // 为多条轨道统一设置歌手
 }
 
 public class EditorMoreViewModel : PopupViewModelBase
 {
     public bool CanUndo => !DocManager.Inst.HasOpenUndoGroup && DocManager.Inst.GetUndoState(out _);
     public bool CanRedo => !DocManager.Inst.HasOpenUndoGroup && DocManager.Inst.GetRedoState(out _);
+
+    public string BatchSingerLabel => OpenUtauMobile.Helpers.LocalizedText.S("BatchSinger.Title", "Set singer for tracks");
 
     /// <summary>只有当前正在编辑音符分片时才提供批量编辑入口。</summary>
     public bool CanBatchEdit { get; init; }

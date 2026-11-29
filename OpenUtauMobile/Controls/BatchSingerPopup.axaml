@@ -1,0 +1,46 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="clr-namespace:OpenUtauMobile.ViewModels"
+    xmlns:dialogs="clr-namespace:OpenUtauMobile.Controls"
+    xmlns:foundation="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Foundation"
+    x:Class="OpenUtauMobile.Controls.BatchSingerPopup"
+    x:DataType="vm:BatchSingerViewModel"
+    Classes="PopupDialogRoot">
+    <dialogs:DialogShell CloseCommand="{Binding CancelCommand}" Header="{Binding Title}">
+        <dialogs:DialogShell.Footer>
+            <dialogs:DialogActions>
+                <Button Content="{Binding CancelLabel}" Command="{Binding CancelCommand}" Classes="DialogAction" />
+                <Button dialogs:DialogShell.IsDefaultAction="True"
+                        Content="{Binding ContinueLabel}" Command="{Binding ContinueCommand}"
+                        Classes="DialogAction DialogPrimary" />
+            </dialogs:DialogActions>
+        </dialogs:DialogShell.Footer>
+        <DockPanel>
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <Border Padding="{x:Static foundation:LayoutTokens.InsetM}">
+                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                        <TextBlock Text="{Binding Hint}" TextWrapping="Wrap" />
+                        <Grid ColumnDefinitions="*,*">
+                            <Button Classes="text" Content="{Binding SelectAllLabel}" Command="{Binding SelectAllCommand}" />
+                            <Button Classes="text" Grid.Column="1" HorizontalAlignment="Right"
+                                    Content="{Binding SelectNoneLabel}" Command="{Binding SelectNoneCommand}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:BatchSingerTrackItem">
+                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding CurrentSinger}" Opacity="0.7" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </DockPanel>
+    </dialogs:DialogShell>
+</UserControl>
