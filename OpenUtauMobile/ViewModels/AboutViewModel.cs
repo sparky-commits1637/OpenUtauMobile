@@ -64,6 +64,8 @@ public class AboutViewModel : NavigateViewModelBase
                 "https://huggingface.co/facebook/wav2vec2-base-960h"),
             Credit("TalkLoid and the retrained GAME model — sparky-commits1637", "Speech pitch model and custom note-extraction model",
                 "https://github.com/sparky-commits1637"),
+            Credit("Kirameku Hikaru voicebank — sparky_rulezzz", "The starter voicebank bundled with the app",
+                "https://github.com/sparky-commits1637"),
             Credit("Piano roll video export — community patch", "Contributed patch, adapted for this app",
                 "https://github.com/sparky-commits1637/OpenUtauMobile"),
             Credit("Claude — Anthropic", "AI that wrote and integrated these additions, directed by sparky-commits1637",

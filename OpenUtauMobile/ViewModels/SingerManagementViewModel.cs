@@ -93,16 +93,44 @@ namespace OpenUtauMobile.ViewModels
         {
             Singers.Load(SingerManager.Inst.SingerGroups.Values.SelectMany(group => group));
             InstallChoice[] installers = Installers();
-            List<FabMenuAction> actions = [.. installers.Take(installers.Length > 6 ? 5 : 6).Select(item =>
+            // 入门歌手尚未安装时占用菜单第一格。
+            bool starter = !StarterVoicebankService.IsInstalled();
+            int slots = starter ? 5 : 6;
+            List<FabMenuAction> actions = [];
+            if (starter)
+                actions.Add(new(StarterVoicebankService.ActionId,
+                    LocalizedText.S("SingerSetup.Starter", "Install starter voicebank"), PackIconPhosphorIconsKind.Star));
+            actions.AddRange(installers.Take(installers.Length > slots ? slots - 1 : slots).Select(item =>
                 new FabMenuAction(item.Id, item.DisplayName,
                     Enum.TryParse(item.IconKey, out PackIconPhosphorIconsKind icon) && Enum.IsDefined(icon)
-                        ? icon : PackIconPhosphorIconsKind.DownloadSimple))];
-            if (installers.Length > 6) actions.Add(new(moreId, L.S("SingerSetup.MoreInstallers"), PackIconPhosphorIconsKind.DotsThree));
+                        ? icon : PackIconPhosphorIconsKind.DownloadSimple)));
+            if (installers.Length > slots) actions.Add(new(moreId, L.S("SingerSetup.MoreInstallers"), PackIconPhosphorIconsKind.DotsThree));
             InstallerActions = actions;
         }
 
         /// <summary>菜单直接指定安装器；更多项复用现有搜索列表。</summary>
-        public Task InvokeInstallerAsync(string id) => id == moreId ? ChooseInstallerAsync(overflowOnly: true) : InstallSelectedAsync(id);
+        public Task InvokeInstallerAsync(string id) =>
+            id == moreId ? ChooseInstallerAsync(overflowOnly: true)
+            : id == StarterVoicebankService.ActionId ? InstallStarterAsync()
+            : InstallSelectedAsync(id);
+
+        /// <summary>解压随应用附带的入门歌手并刷新列表。</summary>
+        private async Task InstallStarterAsync()
+        {
+            if (selecting) return;
+            selecting = true;
+            try
+            {
+                IsRefreshing = true;
+                await StarterVoicebankService.InstallAsync(lifetime.Token);
+                if (!disposed) RefreshSnapshot();
+                ToastService.Enqueue(string.Format(
+                    LocalizedText.S("SingerSetup.Starter.Done", "{0} installed (voicebank by sparky_rulezzz)"),
+                    StarterVoicebankService.DisplayName));
+            }
+            catch (Exception exception) { ShowError(exception); }
+            finally { IsRefreshing = false; selecting = false; }
+        }
 
         /// <summary>桌面拖放也必须手动选择，不按后缀自动挑选安装器。</summary>
         public async Task ChooseInstallerAsync(string? sourcePath = null, bool overflowOnly = false)
@@ -111,7 +139,7 @@ namespace OpenUtauMobile.ViewModels
             selecting = true;
             try
             {
-                InstallChoice[] options = overflowOnly ? [.. Installers().Skip(5)] : Installers();
+                InstallChoice[] options = overflowOnly ? [.. Installers().Skip(StarterVoicebankService.IsInstalled() ? 5 : 4)] : Installers();
                 if (options.Length == 0) return;
                 string? selected = null;
                 using GraphItemPickerViewModel picker = new(L.S("SingerSetup.SelectInstaller"), "",
