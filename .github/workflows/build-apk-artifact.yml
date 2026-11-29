@@ -111,8 +111,6 @@ jobs:
           if [ -z "$apk" ]; then apk=$(find OpenUtauMobile.Android/bin/Release -name '*.apk' | head -n1); fi
           test -n "$apk"
           cp "$apk" OpenUtauMobile-v1.4.0-android-arm64.apk
-          # Replace the earlier v1.4.0 release (and its tag) with this build.
-          gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
           gh release create "$TAG" OpenUtauMobile-v1.4.0-android-arm64.apk \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
