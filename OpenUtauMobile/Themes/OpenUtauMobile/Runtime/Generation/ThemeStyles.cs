@@ -35,6 +35,7 @@ public static class ThemeStyles
         ["Tertiary"] = "#6B5F73", ["OnTertiary"] = "#FFFFFF", ["TertiaryContainer"] = "#E9DEF0", ["OnTertiaryContainer"] = "#2A2230",
         ["InverseSurface"] = "#303030", ["InverseOnSurface"] = "#F5F5F5",
         ["WhiteKey"] = "#FFFFFF", ["WhiteKey.Background"] = "#FFFFFF",
+        ["GridBar"] = "#AFA3B5",
         ["BlackKey"] = "#FF347C", ["BlackKey.Background"] = "#F0F0F0", ["CenterKey"] = "#FFDDE6",
     };
 
@@ -51,6 +52,7 @@ public static class ThemeStyles
         ["Tertiary"] = "#B0ABBC", ["OnTertiary"] = "#26232C", ["TertiaryContainer"] = "#484255", ["OnTertiaryContainer"] = "#E9E6F0",
         ["InverseSurface"] = "#E9E6F0", ["InverseOnSurface"] = "#26232C",
         ["WhiteKey"] = "#CC527C", ["WhiteKey.Background"] = "#2C2933",
+        ["GridBar"] = "#615B73",
         ["BlackKey"] = "#CDCAD4", ["BlackKey.Background"] = "#302C38", ["CenterKey"] = "#CCA5B0",
     };
 
