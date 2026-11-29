@@ -119,6 +119,7 @@ public static class ThemeManagerV2
         _currentVariant = variant;
         _currentStyle = ThemeStyles.CurrentId;
 
+        ThemeStyles.ApplyShapeResources();
         ThemeScheme scheme = Styled(ThemeGenerator.Generate(seed, variant), variant);
         ResourceBridge.EnsureAttached(Application.Current);
         foreach (ThemeVariant paletteVariant in new[] { ThemeVariant.Default, ThemeVariant.Light, ThemeVariant.Dark })

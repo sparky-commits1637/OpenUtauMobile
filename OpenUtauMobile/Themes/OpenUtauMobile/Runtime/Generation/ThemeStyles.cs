@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Avalonia;
 using Avalonia.Media;
 using Avalonia.Styling;
 
@@ -67,6 +68,39 @@ public static class ThemeStyles
             if (Color.TryParse(pair.Value, out Color c)) result["Sem.Color." + pair.Key] = c;
         }
         return result;
+    }
+
+    private static readonly (string Key, object Value)[] PcShapeResources =
+    [
+        // 形状：直角、细边，接近桌面版的扁平控件。
+        ("ControlCornerRadius", new CornerRadius(2)),
+        ("OverlayCornerRadius", new CornerRadius(3)),
+        ("TabBarCornerRadius", new CornerRadius(0)),
+        // 字号与间距：沿用桌面版的紧凑尺寸（取自 Compact 密度表，触控高度略放宽）。
+        ("ControlContentThemeFontSize", 13d),
+        ("TextControlThemeMinHeight", 28d),
+        ("TextControlThemePadding", new Thickness(6, 3)),
+        ("ComboBoxMinHeight", 28d),
+        ("ComboBoxPadding", new Thickness(8, 2, 0, 3)),
+        ("ButtonPadding", new Thickness(10, 5)),
+        ("ListBoxItemPadding", new Thickness(6, 3)),
+        ("TabItemMinHeight", 30d),
+        ("CheckBoxMinHeight", 28d),
+        ("RadioButtonMinHeight", 28d),
+    ];
+
+    /// <summary>
+    /// 把 PC 风格的形状与间距资源写入应用级资源（优先于主题自带值）；切回默认风格时移除。
+    /// </summary>
+    public static void ApplyShapeResources()
+    {
+        if (Application.Current?.Resources is not { } resources) return;
+        bool pc = CurrentId == OpenUtauPcId;
+        foreach ((string key, object value) in PcShapeResources)
+        {
+            if (pc) resources[key] = value;
+            else resources.Remove(key);
+        }
     }
 
     /// <summary>供对比度检查脚本读取的原始表。</summary>
