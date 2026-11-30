@@ -2915,6 +2915,27 @@ Applying replaces the source of this input.</value></data>
   <data name="ExportVideoPopup.Toast.Cancelled" xml:space="preserve">
     <value>Video export cancelled.</value>
   </data>
+  <data name="ExportNotification.ChannelName" xml:space="preserve">
+    <value>Export progress</value>
+  </data>
+  <data name="ExportNotification.ResultChannelName" xml:space="preserve">
+    <value>Export results</value>
+  </data>
+  <data name="ExportNotification.Audio.Title" xml:space="preserve">
+    <value>Exporting audio</value>
+  </data>
+  <data name="ExportNotification.Video.Title" xml:space="preserve">
+    <value>Exporting video</value>
+  </data>
+  <data name="ExportNotification.Done.Title" xml:space="preserve">
+    <value>Export finished</value>
+  </data>
+  <data name="ExportNotification.Failed.Title" xml:space="preserve">
+    <value>Export failed</value>
+  </data>
+  <data name="ExportNotification.Cancelled.Title" xml:space="preserve">
+    <value>Export cancelled</value>
+  </data>
   <data name="ExportVideoPopup.Toast.Failed" xml:space="preserve">
     <value>Video export failed.</value>
   </data>

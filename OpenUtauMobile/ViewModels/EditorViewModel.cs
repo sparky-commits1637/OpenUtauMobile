@@ -21,6 +21,7 @@ using OpenUtauMobile.Helpers;
 using OpenUtauMobile.Services;
 using OpenUtauMobile.Services.Dialogs;
 using OpenUtauMobile.Services.Editor;
+using OpenUtauMobile.Services.Platform;
 using OpenUtauMobile.Services.Projects;
 using OpenUtauMobile.Services.Tracks;
 using OpenUtauMobile.Services.VideoExport;
@@ -1803,6 +1804,11 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     /// <returns></returns>
     private async Task<bool> ExecuteAudioExportAsync(ExportAudioRequest request)
     {
+        // 后台保活与通知；音频渲染没有进度回调也不可取消，通知显示为不确定进度。
+        string exportFileName = Path.GetFileName(request.ExportPath);
+        IExportNotificationSession? notification = ServiceHub.PlatformExportNotificationService?.Begin(
+            L.S("ExportNotification.Audio.Title"), exportFileName, null);
+        bool exported = false;
         try
         {
             DateTime startedAt = DateTime.UtcNow;
@@ -1846,6 +1852,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                 Preferences.Save();
             }
 
+            exported = success;
             return success;
         }
         catch (Exception ex)
@@ -1853,6 +1860,12 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             Log.Error(ex, "Failed to export audio. mode={Mode}, path={Path}", request.Mode, request.ExportPath);
             ToastService.Enqueue(L.S("ExportAudioPopup.Toast.Failed"));
             return false;
+        }
+        finally
+        {
+            notification?.Complete(
+                L.S(exported ? "ExportNotification.Done.Title" : "ExportNotification.Failed.Title"),
+                exportFileName);
         }
     }
 
@@ -1895,11 +1908,25 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
 
         // 离线渲染耗时较长，导出期间强制常亮，避免锁屏后系统限制后台算力。
         ServiceHub.PlatformDisplayService?.SetKeepScreenOnOverride(true);
+        // 后台保活与通知；通知上的取消按钮与弹窗的取消共用同一个取消链路。
+        string exportFileName = Path.GetFileName(request.ExportPath);
+        using System.Threading.CancellationTokenSource linkedCts =
+            System.Threading.CancellationTokenSource.CreateLinkedTokenSource(ct);
+        IExportNotificationSession? notification = ServiceHub.PlatformExportNotificationService?.Begin(
+            L.S("ExportNotification.Video.Title"), exportFileName, linkedCts.Cancel);
+        string resultTitleKey = "ExportNotification.Failed.Title";
         try
         {
+            // 在 UI 线程创建，回调回到 UI 线程后同时更新弹窗与通知。
+            Progress<double> forwardProgress = new(value =>
+            {
+                progress.Report(value);
+                notification?.Report(value);
+            });
             await PianoRollVideoExporter.ExportAsync(
-                DocManager.Inst.Project, part, request.Options, request.ExportPath, progress, ct);
+                DocManager.Inst.Project, part, request.Options, request.ExportPath, forwardProgress, linkedCts.Token);
             await ServiceHub.FlushFileSystemAsync();
+            resultTitleKey = "ExportNotification.Done.Title";
             ToastService.Enqueue(L.S("ExportVideoPopup.Toast.Success"));
 
             string? directory = Path.GetDirectoryName(request.ExportPath);
@@ -1913,6 +1940,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         }
         catch (OperationCanceledException)
         {
+            resultTitleKey = "ExportNotification.Cancelled.Title";
             ToastService.Enqueue(L.S("ExportVideoPopup.Toast.Cancelled"));
             return false;
         }
@@ -1925,6 +1953,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         finally
         {
             ServiceHub.PlatformDisplayService?.SetKeepScreenOnOverride(false);
+            notification?.Complete(L.S(resultTitleKey), exportFileName);
         }
     }
 

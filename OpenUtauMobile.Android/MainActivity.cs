@@ -91,6 +91,7 @@ public class MainActivity : AvaloniaMainActivity
         ServiceHub.TryGetPlatformAccentFallback = TryGetPlatformAccentFallback;
         ServiceHub.PlatformPerformanceProvider = new AndroidPerformanceProvider();
         ServiceHub.PlatformDisplayService = new AndroidDisplayService(() => CurrentActivity);
+        ServiceHub.PlatformExportNotificationService = new AndroidExportNotificationService(() => CurrentActivity); // 后台导出通知
         ServiceHub.PianoRollVideoEncoderFactory = () => new AndroidPianoRollVideoEncoder(); // 钢琴卷帘视频导出的编码器
         AndroidGraphicsBackendProvider graphicsProvider = new();
         GraphicsBackendService graphicsService = new(graphicsProvider);
