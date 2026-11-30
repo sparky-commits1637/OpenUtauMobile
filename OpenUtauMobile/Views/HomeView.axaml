@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:OpenUtauMobile.ViewModels"
              xmlns:conv="clr-namespace:OpenUtauMobile.Tools"
+             xmlns:controls="clr-namespace:OpenUtauMobile.Controls"
              mc:Ignorable="d"
              xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
              xmlns:foundation="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Foundation"
@@ -21,6 +22,7 @@
         <conv:CountNonZeroToBoolConverter x:Key="CountNonZero" />
     </UserControl.Resources>
 
+    <Panel>
     <Border Background="{DynamicResource Sem.Color.Surface}" Padding="20">
         <DockPanel x:Name="Root">
             <Border Classes="TopBar" DockPanel.Dock="Top">
@@ -233,7 +235,8 @@
                          Stretch="Uniform"
                          StretchDirection="DownOnly"
                          HorizontalAlignment="Center">
-                    <Svg Path="avares://OpenUtauMobile/Assets/logotype.svg"
+                    <Svg x:Name="FooterLogo"
+                         Path="avares://OpenUtauMobile/Assets/logotype.svg"
                          Css="{DynamicResource SvgCss}"
                          Width="256"
                          Stretch="Uniform"
@@ -243,4 +246,7 @@
             </Grid>
         </DockPanel>
     </Border>
+    <!-- 连点三次页脚品牌标识触发的彩蛋动画，叠在整个主页之上，不拦截点击。 -->
+    <controls:FooterMorphOverlay x:Name="FooterMorph" />
+    </Panel>
 </UserControl>

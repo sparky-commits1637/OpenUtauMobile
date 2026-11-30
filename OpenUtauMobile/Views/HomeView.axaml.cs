@@ -88,21 +88,42 @@ public partial class HomeView : UserControl
 
     private bool _isLandscape;
 
+    /// <summary>连点三次页脚品牌标识：播放“字母 ⇄ 图标”的变形彩蛋动画。</summary>
     private void FooterLogotypePointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (e.ClickCount != 3)
+        if (e.ClickCount != 3 || FooterMorph.IsPlaying)
         {
             return;
         }
 
-        string? lyrics = typeof(HomeView).Assembly
-            .GetCustomAttributes<AssemblyMetadataAttribute>()
-            .FirstOrDefault(attribute => attribute.Key == "VersionLyrics")?
-            .Value;
-        if (!string.IsNullOrWhiteSpace(lyrics))
+        Size size = FooterLogo.Bounds.Size;
+        if (size.Width <= 0 || size.Height <= 0)
         {
-            ToastService.Enqueue(lyrics);
+            return;
         }
+
+        // 品牌标识处于 Viewbox 内，需要换算成相对本页的实际位置与缩放。
+        Point? topLeft = FooterLogo.TranslatePoint(new Point(0, 0), FooterMorph);
+        Point? bottomRight = FooterLogo.TranslatePoint(new Point(size.Width, size.Height), FooterMorph);
+        if (topLeft is null || bottomRight is null)
+        {
+            return;
+        }
+
+        double width = bottomRight.Value.X - topLeft.Value.X;
+        double height = bottomRight.Value.Y - topLeft.Value.Y;
+        double scale = Math.Min(width / Controls.LogotypeOutlines.ViewBoxWidth, height / Controls.LogotypeOutlines.ViewBoxHeight);
+        Point center = new((topLeft.Value.X + bottomRight.Value.X) / 2, (topLeft.Value.Y + bottomRight.Value.Y) / 2);
+
+        FooterLogo.Opacity = 0;
+        FooterMorph.Finished += RestoreFooterLogo;
+        FooterMorph.Play(center, scale);
+    }
+
+    private void RestoreFooterLogo()
+    {
+        FooterMorph.Finished -= RestoreFooterLogo;
+        FooterLogo.Opacity = 1;
     }
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)

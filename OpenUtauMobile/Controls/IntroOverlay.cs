@@ -131,16 +131,16 @@ public sealed class IntroOverlay : Control
 
     // ---- 图层（来自 logo 的 240×240 矢量；F0 = 奇偶填充） ----
 
-    private static readonly Geometry DarkBand = Geometry.Parse("F0 M 0 197.37 L 0 95.14 L 240 44.14 L 240 146.36 Z");
-    private static readonly Geometry PinkBase = Geometry.Parse("F0 M 240 145.49 L 240 240 L 0 240 L 0 196.51 Z");
-    private static readonly Geometry BlueTop = Geometry.Parse("F0 M 240 44.73 L 0 95.74 L 0 0 L 240 0 Z");
-    private static readonly Geometry WhiteU = Geometry.Parse("F0 M 177.26 58 L 177.26 60.48 C 177.251 63.459 176.059 66.316 173.949 68.419 C 171.84 70.522 168.979 71.704 166 71.704 C 163.021 71.704 160.16 70.522 158.051 68.419 C 155.941 66.316 154.749 63.459 154.74 60.48 L 154.74 40 L 132 40 L 132 60.85 C 132 79.33 147.05 94 166 94 C 184.72 94 200 79.33 200 60.85 L 200 53.21 Z");
-    private static readonly Geometry WhiteRing = Geometry.Parse("F1 M 40 158.11 C 40.029 169.242 44.483 179.918 52.373 187.77 C 60.264 195.623 70.961 200.025 82.093 200 C 93.225 199.975 103.903 195.526 111.758 187.638 C 119.614 179.751 124.02 169.055 124 157.923 C 123.979 146.791 119.534 136.112 111.65 128.253 C 103.766 120.395 93.072 115.984 81.94 116 C 74.555 115.984 67.295 117.923 60.902 121.62 C 54.508 125.316 49.205 130.641 45.535 137.049 C 41.864 143.457 39.954 150.725 40 158.11 Z M 102 158 C 102 163.299 99.894 168.386 96.149 172.135 C 92.404 175.884 87.319 177.995 82.02 178 C 76.721 178.005 71.632 175.904 67.879 172.163 C 64.127 168.422 62.011 163.339 62 158.04 C 61.989 152.741 64.085 147.649 67.823 143.893 C 71.56 140.137 76.641 138.016 81.94 138 C 87.244 138.013 92.333 140.124 96.089 143.869 C 99.845 147.614 101.971 152.696 102 158 Z");
+    internal static readonly Geometry DarkBand = Geometry.Parse("F0 M 0 197.37 L 0 95.14 L 240 44.14 L 240 146.36 Z");
+    internal static readonly Geometry PinkBase = Geometry.Parse("F0 M 240 145.49 L 240 240 L 0 240 L 0 196.51 Z");
+    internal static readonly Geometry BlueTop = Geometry.Parse("F0 M 240 44.73 L 0 95.74 L 0 0 L 240 0 Z");
+    internal static readonly Geometry WhiteU = Geometry.Parse("F0 M 177.26 58 L 177.26 60.48 C 177.251 63.459 176.059 66.316 173.949 68.419 C 171.84 70.522 168.979 71.704 166 71.704 C 163.021 71.704 160.16 70.522 158.051 68.419 C 155.941 66.316 154.749 63.459 154.74 60.48 L 154.74 40 L 132 40 L 132 60.85 C 132 79.33 147.05 94 166 94 C 184.72 94 200 79.33 200 60.85 L 200 53.21 Z");
+    internal static readonly Geometry WhiteRing = Geometry.Parse("F1 M 40 158.11 C 40.029 169.242 44.483 179.918 52.373 187.77 C 60.264 195.623 70.961 200.025 82.093 200 C 93.225 199.975 103.903 195.526 111.758 187.638 C 119.614 179.751 124.02 169.055 124 157.923 C 123.979 146.791 119.534 136.112 111.65 128.253 C 103.766 120.395 93.072 115.984 81.94 116 C 74.555 115.984 67.295 117.923 60.902 121.62 C 54.508 125.316 49.205 130.641 45.535 137.049 C 41.864 143.457 39.954 150.725 40 158.11 Z M 102 158 C 102 163.299 99.894 168.386 96.149 172.135 C 92.404 175.884 87.319 177.995 82.02 178 C 76.721 178.005 71.632 175.904 67.879 172.163 C 64.127 168.422 62.011 163.339 62 158.04 C 61.989 152.741 64.085 147.649 67.823 143.893 C 71.56 140.137 76.641 138.016 81.94 138 C 87.244 138.013 92.333 140.124 96.089 143.869 C 99.845 147.614 101.971 152.696 102 158 Z");
 
-    private static readonly IBrush Pink = new SolidColorBrush(Color.Parse("#ff71a3"));
-    private static readonly IBrush Plate = new SolidColorBrush(Color.Parse("#333333"));
-    private static readonly IBrush Blue = new SolidColorBrush(Color.Parse("#4ea6ea"));
-    private static readonly IBrush White = new SolidColorBrush(Color.Parse("#ffffff"));
+    internal static readonly IBrush Pink = new SolidColorBrush(Color.Parse("#ff71a3"));
+    internal static readonly IBrush Plate = new SolidColorBrush(Color.Parse("#333333"));
+    internal static readonly IBrush Blue = new SolidColorBrush(Color.Parse("#4ea6ea"));
+    internal static readonly IBrush White = new SolidColorBrush(Color.Parse("#ffffff"));
 
     /// <summary>“U”的中心线（用于逐段描绘），含向上延伸的两端，保证形状完整露出。</summary>
     private static readonly (Point P, double Len)[] UPath = BuildUPath();
@@ -172,7 +172,7 @@ public sealed class IntroOverlay : Control
     }
 
     /// <summary>沿“U”中心线前进 <paramref name="p"/>（0–1）的粗线条（平头），用作遮罩以实现“描绘进度”。</summary>
-    private static Geometry? UStrokeClip(double p)
+    internal static Geometry? UStrokeClip(double p)
     {
         if (p <= 0.004) return null;
         double target = UPath[^1].Len * Math.Min(p, 1);
@@ -202,7 +202,7 @@ public sealed class IntroOverlay : Control
     }
 
     /// <summary>从正上方起顺时针扫过 <paramref name="p"/> 圈的扇形，用作圆环的“描绘进度”遮罩。</summary>
-    private static Geometry? RingSweepClip(double p)
+    internal static Geometry? RingSweepClip(double p)
     {
         if (p <= 0.004) return null;
         const double cx = 82, cy = 158, radius = 80;
@@ -216,7 +216,7 @@ public sealed class IntroOverlay : Control
         return Polygon(pts);
     }
 
-    private static StreamGeometry Polygon(IReadOnlyList<Point> pts)
+    internal static StreamGeometry Polygon(IReadOnlyList<Point> pts)
     {
         StreamGeometry g = new();
         using (StreamGeometryContext c = g.Open())
