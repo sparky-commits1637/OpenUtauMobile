@@ -266,9 +266,10 @@ public sealed class FooterMorphOverlay : Control
         double sc = 1 - 0.4 * Math.Min(1, e / 0.45) * (1 - Seg(e, 0.55, 1));   // 绕圈时缩小
         Point Place(double dx, double dy) => new(pc.Center.X + dx * cs - dy * sn, pc.Center.Y + dx * sn + dy * cs);
 
-        var geo = new StreamGeometry { FillRule = FillRule.EvenOdd };
+        var geo = new StreamGeometry();
         using (StreamGeometryContext ctx = geo.Open())
         {
+            ctx.SetFillRule(FillRule.EvenOdd);
             for (int q = 0; q < M; q++)
             {
                 double dx = raw[q].X - ce.X, dy = raw[q].Y - ce.Y;
