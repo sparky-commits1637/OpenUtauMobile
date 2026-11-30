@@ -32,6 +32,9 @@ namespace OpenUtauMobile.ViewModels
         public ReactiveCommand<Unit, Unit> BackCommand { get; }
         public ReactiveCommand<Unit, Unit> AddSingerCommand { get; }
         public ReactiveCommand<Unit, Unit> RefreshCommand { get; }
+        /// <summary>打开声库管理页：查看占用空间、最近使用并批量卸载。</summary>
+        public ReactiveCommand<Unit, Unit> OpenManagerCommand { get; }
+        public string ManagerTooltip => LocalizedText.S("VoicebankManager.Title", "Voicebank manager");
         [Reactive] public bool IsRefreshing { get; private set; }
         public ReactiveCommand<USinger, Unit> OpenSingerCommand { get; }
         public ObservableCollectionExtended<USinger> Singers { get; } = [];
@@ -43,6 +46,7 @@ namespace OpenUtauMobile.ViewModels
             BackCommand = ReactiveCommand.Create(() => Navigator.NavigateBack(this));
             AddSingerCommand = ReactiveCommand.CreateFromTask(() => ChooseInstallerAsync());
             RefreshCommand = ReactiveCommand.CreateFromTask(ReloadSingersAsync, this.WhenAnyValue(item => item.IsRefreshing).Select(value => !value));
+            OpenManagerCommand = ReactiveCommand.Create(() => Navigator.Navigate(new VoicebankManagerViewModel(Navigator)));
             OpenSingerCommand = ReactiveCommand.Create<USinger>(singer => Navigator.Navigate(new SingerDetailViewModel(Navigator, singer)));
             SingerDiscoveryService.Instance.Changed += RefreshSnapshot;
             RefreshSnapshot();
@@ -199,7 +203,7 @@ namespace OpenUtauMobile.ViewModels
             disposed = true;
             lifetime.Cancel();
             SingerDiscoveryService.Instance.Changed -= RefreshSnapshot;
-            BackCommand.Dispose(); AddSingerCommand.Dispose(); RefreshCommand.Dispose(); OpenSingerCommand.Dispose();
+            BackCommand.Dispose(); AddSingerCommand.Dispose(); RefreshCommand.Dispose(); OpenManagerCommand.Dispose(); OpenSingerCommand.Dispose();
         }
     }
 }

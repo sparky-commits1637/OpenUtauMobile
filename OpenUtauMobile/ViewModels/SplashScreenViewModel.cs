@@ -113,6 +113,7 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
                 SingerPluginService.EnsureContractsLoaded();
                 DocManager.Inst.Initialize(mainThread, mainScheduler);
                 GlobalErrorSubscriber.Instance.Register();
+                VoicebankUsageService.Instance.Start();
                 Log.Information("DocManager初始化完成");
 
                 // ---- 阶段 4：插件 ----

@@ -1,0 +1,144 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:OpenUtauMobile.ViewModels"
+             xmlns:icons="https://github.com/MahApps/IconPacks.Avalonia"
+             xmlns:foundation="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Foundation"
+             xmlns:semantic="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Semantic"
+             x:Class="OpenUtauMobile.Views.VoicebankManagerView"
+             x:DataType="vm:VoicebankManagerViewModel"
+             x:Name="Root">
+    <UserControl.Styles>
+        <!-- 本页局部样式：行按钮、底栏和说明文字，与沙箱管理页保持同一套角色。 -->
+        <Style Selector="icons|PackIconPhosphorIcons">
+            <Setter Property="Width" Value="{x:Static semantic:IconTokens.Standard}" />
+            <Setter Property="Height" Value="{x:Static semantic:IconTokens.Standard}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.VoicebankEntry">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurface}" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="MinHeight" Value="72" />
+            <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerM}" />
+        </Style>
+        <Style Selector="Border.VoicebankFooter">
+            <Setter Property="Padding" Value="20,12,20,16" />
+            <Setter Property="Background" Value="{DynamicResource Sem.Color.SurfaceContainer}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Sem.Color.OutlineVariant}" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+        </Style>
+        <Style Selector="MenuItem.VoicebankMenuItem">
+            <Setter Property="MinHeight" Value="{x:Static semantic:InteractionTokens.TouchTarget}" />
+            <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.BodyLSize}" />
+        </Style>
+        <Style Selector="TextBlock.VoicebankSupporting">
+            <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+            <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.BodyMSize}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- 根布局：顶栏、加载条、汇总行、列表、底部选择操作栏。 -->
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Background="{DynamicResource Sem.Color.Surface}">
+        <!-- 顶栏：返回、标题、排序和刷新。 -->
+        <Border Classes="TopBar">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                <Button Classes="TopBarBtn" Command="{Binding BackCommand}"
+                        ToolTip.Tip="{DynamicResource Common.Back}" AutomationProperties.Name="{DynamicResource Common.Back}"
+                        Content="{icons:PhosphorIcons ArrowLeft}" />
+                <TextBlock Grid.Column="1" Classes="TopBarTitle" Text="{Binding Title}" />
+                <Button Grid.Column="2" Classes="TopBarBtn" Content="{icons:PhosphorIcons ArrowsDownUp}"
+                        ToolTip.Tip="{Binding SortTooltip}" AutomationProperties.Name="{Binding SortTooltip}">
+                    <Button.Flyout>
+                        <MenuFlyout>
+                            <MenuItem Classes="VoicebankMenuItem" Header="{Binding SortBySizeText}"
+                                      Command="{Binding SortCommand}" CommandParameter="size" />
+                            <MenuItem Classes="VoicebankMenuItem" Header="{Binding SortByLastUsedText}"
+                                      Command="{Binding SortCommand}" CommandParameter="lastUsed" />
+                            <MenuItem Classes="VoicebankMenuItem" Header="{Binding SortByNameText}"
+                                      Command="{Binding SortCommand}" CommandParameter="name" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+                <Button Grid.Column="3" Classes="TopBarBtn" Command="{Binding RefreshCommand}"
+                        ToolTip.Tip="{DynamicResource Common.Refresh}" AutomationProperties.Name="{DynamicResource Common.Refresh}"
+                        Content="{icons:PhosphorIcons ArrowsClockwise}" />
+            </Grid>
+        </Border>
+
+        <!-- 统计磁盘占用期间显示统一的页面加载条。 -->
+        <ProgressBar Grid.Row="1" Classes="TopBarLoading" IsVisible="{Binding IsMeasuring}" />
+
+        <!-- 汇总行：未选择时显示总数与总占用，选择后显示将释放的空间。 -->
+        <Border Grid.Row="2" Padding="20,8">
+            <TextBlock Classes="VoicebankSupporting" Text="{Binding Summary}" />
+        </Border>
+
+        <!-- 声库列表。 -->
+        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Border Padding="20,8,20,24">
+                <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                    <Border Background="{DynamicResource Sem.Color.SurfaceContainerLow}"
+                            CornerRadius="{x:Static foundation:ShapeTokens.CornerXL}" ClipToBounds="True"
+                            IsEnabled="{Binding !IsBusy}">
+                        <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:VoicebankItemViewModel">
+                                    <!-- 一行：选择框与可点击的名称区域；不可卸载的声库不可选。 -->
+                                    <Grid ColumnDefinitions="Auto,*" MinHeight="72" Margin="4,0">
+                                        <CheckBox Theme="{StaticResource OpumSelectionCheckBox}"
+                                                  IsChecked="{Binding IsSelected, Mode=TwoWay}" IsEnabled="{Binding CanDelete}"
+                                                  AutomationProperties.Name="{Binding Name}" />
+                                        <Button Grid.Column="1" Classes="VoicebankEntry"
+                                                Command="{Binding DataContext.ToggleCommand, ElementName=Root}"
+                                                CommandParameter="{Binding}">
+                                            <StackPanel VerticalAlignment="Center" Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                                           FontSize="{x:Static semantic:TypographyTokens.BodyLSize}" />
+                                                <TextBlock Text="{Binding Details}" TextWrapping="Wrap"
+                                                           FontSize="{x:Static semantic:TypographyTokens.BodyMSize}"
+                                                           Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                    <TextBlock IsVisible="{Binding IsEmpty}" Classes="VoicebankSupporting" TextAlignment="Center"
+                               Margin="0,32" Text="{Binding EmptyText}" />
+                    <TextBlock Classes="VoicebankSupporting" Text="{Binding HintText}" />
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+
+        <!-- 底部操作栏：选择菜单与批量卸载，卸载按钮仅在有选择时显示。 -->
+        <Border Grid.Row="4" Classes="VoicebankFooter">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                <Button Classes="icon" IsEnabled="{Binding !IsBusy}"
+                        ToolTip.Tip="{Binding SelectionActionsTooltip}" AutomationProperties.Name="{Binding SelectionActionsTooltip}"
+                        Content="{icons:PhosphorIcons ListChecks}">
+                    <Button.Flyout>
+                        <MenuFlyout>
+                            <MenuItem Classes="VoicebankMenuItem" Header="{DynamicResource Common.SelectAll}" Command="{Binding SelectAllCommand}" />
+                            <MenuItem Classes="VoicebankMenuItem" Header="{DynamicResource Sandbox.InvertSelection}" Command="{Binding InvertSelectionCommand}" />
+                            <MenuItem Classes="VoicebankMenuItem" Header="{DynamicResource Sandbox.ClearSelection}" Command="{Binding ClearSelectionCommand}" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+                <Button Grid.Column="1" Classes="filled" HorizontalAlignment="Stretch"
+                        MinHeight="{x:Static semantic:InteractionTokens.TouchTarget}"
+                        Command="{Binding DeleteSelectedCommand}" IsVisible="{Binding HasSelection}"
+                        AutomationProperties.Name="{DynamicResource Common.Uninstall}">
+                    <StackPanel Orientation="Horizontal" Spacing="{x:Static foundation:LayoutTokens.SpaceS}" HorizontalAlignment="Center">
+                        <icons:PackIconPhosphorIcons Kind="Trash" />
+                        <TextBlock Text="{DynamicResource Common.Uninstall}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

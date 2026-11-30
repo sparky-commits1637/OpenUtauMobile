@@ -13,10 +13,13 @@ namespace OpenUtauMobile.Services.Dialogs;
 public static class SingerDeletePopupService
 {
     /// <summary>按歌手归属选择后端，提供方缺失时不能回退到内置递归卸载。</summary>
-    public static Task<bool> ShowAsync(USinger singer) => ShowAsync(singer.LocalizedName, () =>
+    public static Task<bool> ShowAsync(USinger singer) => ShowAsync(singer.LocalizedName, () => UninstallAsync(singer));
+
+    /// <summary>不弹窗直接卸载，供批量卸载在自己的确认之后逐个调用；后端选择与单个卸载一致。</summary>
+    public static Task UninstallAsync(USinger singer) =>
         BuiltinSingerMaintenance.CanUninstall(singer) ? BuiltinSingerMaintenance.UninstallAsync(singer)
             : SingerDeletionService.DeleteAsync(SingerDeletionService.Find(singer)
-                ?? throw new InvalidOperationException("歌手条目已改变，请刷新列表。")));
+                ?? throw new InvalidOperationException("歌手条目已改变，请刷新列表。"));
 
     /// <summary>没有可用歌手实例的候选也沿用同一卸载交互。</summary>
     public static Task<bool> ShowAsync(SingerCandidate candidate) =>

@@ -37,6 +37,7 @@ public class ViewLocator : IDataTemplate
         [typeof(SingleFileSingerSetupViewModel)] = static () => new SingleFileSingerSetupView(),
         [typeof(SplashScreenViewModel)] = static () => new SplashScreenView(),
         [typeof(UtauSingerSetupViewModel)] = static () => new UtauSingerSetupView(),
+        [typeof(VoicebankManagerViewModel)] = static () => new VoicebankManagerView(),
     };
 
     public Control? Build(object? data)
