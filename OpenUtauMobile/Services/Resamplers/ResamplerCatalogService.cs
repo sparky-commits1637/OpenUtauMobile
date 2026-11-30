@@ -133,19 +133,26 @@ public static class ResamplerCatalogService
             for (int i = 0; i < entry.Files.Count; i++)
             {
                 CatalogFile file = entry.Files[i];
-                string destination = ResolveInside(staging, file.Path);
-                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(destination)!);
                 Uri source = new(baseUri, file.Url);
+                // 目录条目没写 path 时，沿用下载地址里的文件名；.sh 脚本默认视为可执行。
+                string relativePath = !string.IsNullOrWhiteSpace(file.Path)
+                    ? file.Path
+                    : System.IO.Path.GetFileName(Uri.UnescapeDataString(source.AbsolutePath));
+                if (string.IsNullOrWhiteSpace(relativePath))
+                    throw new InvalidOperationException($"Catalog entry '{entry.Id}' has a file without a path.");
+                bool executable = file.Executable || relativePath.EndsWith(".sh", StringComparison.OrdinalIgnoreCase);
+                string destination = ResolveInside(staging, relativePath);
+                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(destination)!);
                 byte[] data = await Http.GetByteArrayAsync(source, ct);
                 // 目录提供了 SHA-256 就必须匹配；未启用签名时允许省略。
                 if (!string.IsNullOrWhiteSpace(file.Sha256) || !string.IsNullOrWhiteSpace(PublicKeyPem))
                 {
                     string actual = Convert.ToHexString(SHA256.HashData(data));
                     if (!actual.Equals(file.Sha256?.Trim(), StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidDataException($"Checksum mismatch: {file.Path}");
+                        throw new InvalidDataException($"Checksum mismatch: {relativePath}");
                 }
                 await File.WriteAllBytesAsync(destination, data, ct);
-                if (file.Executable && !OperatingSystem.IsWindows())
+                if (executable && !OperatingSystem.IsWindows())
                 {
                     File.SetUnixFileMode(destination,
                         UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
