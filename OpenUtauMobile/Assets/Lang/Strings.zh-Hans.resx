@@ -2927,6 +2927,24 @@
   <data name="ExportNotification.Cancelled.Title" xml:space="preserve">
     <value>已取消导出</value>
   </data>
+  <data name="ExportShare.Title" xml:space="preserve">
+    <value>分享</value>
+  </data>
+  <data name="ExportShare.Play" xml:space="preserve">
+    <value>播放</value>
+  </data>
+  <data name="ExportShare.More" xml:space="preserve">
+    <value>更多</value>
+  </data>
+  <data name="ExportShare.Hint" xml:space="preserve">
+    <value>分享只是把文件交给其他应用，之后由对方应用决定如何处理。</value>
+  </data>
+  <data name="ExportShare.Toast.ShareFailed" xml:space="preserve">
+    <value>无法打开分享目标。</value>
+  </data>
+  <data name="ExportShare.Toast.PlayFailed" xml:space="preserve">
+    <value>没有可以播放此文件的应用。</value>
+  </data>
   <data name="ExportVideoPopup.Toast.Failed" xml:space="preserve">
     <value>视频导出失败。</value>
   </data>

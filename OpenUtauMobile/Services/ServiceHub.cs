@@ -51,6 +51,8 @@ public static class ServiceHub
     public static IPlatformDisplayService? PlatformDisplayService { get; set; }
     /// <summary>导出时的后台保活与进度通知；未注册的平台导出行为保持不变。</summary>
     public static IPlatformExportNotificationService? PlatformExportNotificationService { get; set; }
+    /// <summary>导出完成后的文件分享；未注册的平台不显示分享窗口。</summary>
+    public static IPlatformShareService? PlatformShareService { get; set; }
     public static IPlatformCrashLogService? PlatformCrashLogService { get; set; }
     /// <summary>创建钢琴卷帘视频编码器；Android 注册 MediaCodec 实现，桌面未注册时回退到 ffmpeg 管道。</summary>
     public static Func<VideoExport.IPianoRollVideoEncoder>? PianoRollVideoEncoderFactory { get; set; }

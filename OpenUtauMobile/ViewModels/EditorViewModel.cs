@@ -1793,8 +1793,37 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             initialDirectory = Path.GetDirectoryName(projectFilePath) ?? string.Empty;
         }
 
-        ExportAudioPopupViewModel vm = new(defaultFileName, initialDirectory, ExecuteAudioExportAsync);
+        // 缩混导出成功后记下文件，导出弹窗关闭后再显示分享窗口；分轨会产生多个文件，不显示分享窗口。
+        string? sharePath = null;
+        ExportAudioPopupViewModel vm = new(defaultFileName, initialDirectory, async request =>
+        {
+            bool success = await ExecuteAudioExportAsync(request);
+            if (success && request.Mode == ExportAudioMode.Mixdown)
+            {
+                sharePath = request.ExportPath;
+            }
+
+            return success;
+        });
         await PopupService.Show<object?>(new ExportAudioPopup(), vm);
+        await ShowExportSharePopupAsync(sharePath, false);
+    }
+
+    /// <summary>
+    /// 导出完成后打开分享窗口。平台未提供分享能力或文件不存在时不显示。
+    /// </summary>
+    /// <param name="filePath">导出文件路径；为空表示本次没有可分享的文件。</param>
+    /// <param name="isVideo">是否为视频。</param>
+    private static async Task ShowExportSharePopupAsync(string? filePath, bool isVideo)
+    {
+        IPlatformShareService? shareService = ServiceHub.PlatformShareService;
+        if (shareService == null || string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+        {
+            return;
+        }
+
+        ExportSharePopupViewModel vm = new(filePath, isVideo, shareService);
+        await PopupService.Show<object?>(new ExportSharePopup(), vm);
     }
 
     /// <summary>
@@ -1890,8 +1919,20 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             initialDirectory = Path.GetDirectoryName(projectFilePath) ?? string.Empty;
         }
 
-        ExportPianoRollVideoPopupViewModel vm = new(defaultFileName, initialDirectory, ExecutePianoRollVideoExportAsync);
+        // 视频导出成功后记下文件，导出弹窗关闭后再显示分享窗口。
+        string? sharePath = null;
+        ExportPianoRollVideoPopupViewModel vm = new(defaultFileName, initialDirectory, async (request, progress, ct) =>
+        {
+            bool success = await ExecutePianoRollVideoExportAsync(request, progress, ct);
+            if (success)
+            {
+                sharePath = request.ExportPath;
+            }
+
+            return success;
+        });
         await PopupService.Show<object?>(new ExportPianoRollVideoPopup(), vm);
+        await ShowExportSharePopupAsync(sharePath, true);
     }
 
     /// <summary>

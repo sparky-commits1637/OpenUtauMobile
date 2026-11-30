@@ -15,6 +15,14 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- 分享窗口需要检测这些应用是否已安装（Android 11+ 的包可见性）。 -->
+    <queries>
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.zhiliaoapp.musically" />
+        <package android:name="com.ss.android.ugc.trill" />
+        <package android:name="com.discord" />
+    </queries>
+
     <application
         android:label="@string/app_name"
         android:icon="@drawable/Icon"
