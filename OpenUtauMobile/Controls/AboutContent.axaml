@@ -310,5 +310,81 @@
                 </Button>
             </StackPanel>
         </Border>
+        <!-- 更新说明入口：随时重读当前版本的更新说明 -->
+        <Border
+            Margin="0,16,0,0"
+            CornerRadius="{x:Static foundation:ShapeTokens.CornerXL}"
+            Background="{DynamicResource Sem.Color.SurfaceContainerLow}"
+            ClipToBounds="True">
+            <Button Classes="OptionEntry" Command="{Binding OpenWhatsNewCommand}">
+                <Grid
+                    ColumnDefinitions="*,Auto"
+                    ColumnSpacing="12"
+                    MinHeight="{x:Static components:OptionEntryTokens.MinHeight}">
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                        <TextBlock
+                            Text="{Binding WhatsNewTitle}"
+                            FontSize="{x:Static semantic:TypographyTokens.BodyLSize}"
+                            FontWeight="SemiBold"
+                            TextWrapping="Wrap"/>
+                        <TextBlock
+                            Text="{Binding WhatsNewDescription}"
+                            FontSize="{x:Static semantic:TypographyTokens.LabelSSize}"
+                            Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                            TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <iconPacks:PackIconPhosphorIcons
+                        Grid.Column="1"
+                        Width="14"
+                        Height="14"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                        Kind="ArrowSquareOut"/>
+                </Grid>
+            </Button>
+        </Border>
+        <!-- 本分支功能的来源致谢：每一项点击后打开对应项目主页 -->
+        <TextBlock
+            Text="{Binding FeatureCreditsTitle}"
+            Margin="4,24,0,8"
+            FontSize="{x:Static semantic:TypographyTokens.BodyLSize}"
+            FontWeight="SemiBold"/>
+        <Border
+            CornerRadius="{x:Static foundation:ShapeTokens.CornerXL}"
+            Background="{DynamicResource Sem.Color.SurfaceContainerLow}"
+            ClipToBounds="True">
+            <ItemsControl ItemsSource="{Binding Credits}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CreditItem">
+                        <Button Classes="OptionEntry" Command="{Binding OpenCommand}">
+                            <Grid
+                                ColumnDefinitions="*,Auto"
+                                ColumnSpacing="12"
+                                MinHeight="{x:Static components:OptionEntryTokens.MinHeight}">
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                    <TextBlock
+                                        Text="{Binding Title}"
+                                        FontSize="{x:Static semantic:TypographyTokens.BodyLSize}"
+                                        FontWeight="SemiBold"
+                                        TextWrapping="Wrap"/>
+                                    <TextBlock
+                                        Text="{Binding Description}"
+                                        FontSize="{x:Static semantic:TypographyTokens.LabelSSize}"
+                                        Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                        TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <iconPacks:PackIconPhosphorIcons
+                                    Grid.Column="1"
+                                    Width="14"
+                                    Height="14"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                    Kind="ArrowSquareOut"/>
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
     </StackPanel>
 </UserControl>

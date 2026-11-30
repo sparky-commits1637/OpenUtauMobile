@@ -13,6 +13,18 @@
     x:DataType="vm:SingerPickerViewModel"
     Classes="PopupDialogRoot DialogHeightList">
     <c:DialogShell CloseCommand="{Binding CancelCommand}" Header="{DynamicResource Picker.Singer.Title}">
+        <!-- 底部操作：随机选一个已安装的歌手 -->
+        <c:DialogShell.Footer>
+            <c:DialogActions>
+                <Button Classes="DialogAction" Command="{Binding RandomSingerCommand}"
+                        IsEnabled="{Binding HasSingers}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ContentControl Content="{iconPacks:PhosphorIcons DiceFive}" />
+                        <TextBlock Text="{Binding RandomLabel}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </c:DialogActions>
+        </c:DialogShell.Footer>
         <DockPanel>
             <!-- 标题栏 -->
             <!-- 歌手列表 -->

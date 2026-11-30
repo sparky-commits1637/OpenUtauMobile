@@ -1,0 +1,121 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:foundation="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Foundation"
+    xmlns:icons="https://github.com/MahApps/IconPacks.Avalonia"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="clr-namespace:OpenUtauMobile.ViewModels"
+    xmlns:dialogs="clr-namespace:OpenUtauMobile.Controls"
+    mc:Ignorable="d"
+    x:Class="OpenUtauMobile.Controls.ExportSharePopup"
+    x:DataType="vm:ExportSharePopupViewModel"
+    Classes="PopupDialogRoot">
+
+    <!-- 导出完成后的分享窗口：预览 + 目标应用 + 系统分享面板。 -->
+    <dialogs:DialogShell CloseCommand="{Binding CloseCommand}" Header="{DynamicResource ExportShare.Title}">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <Border Classes="DialogBodyBorder">
+                <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                    <!-- 预览区：视频显示预览帧，音频或截取失败时显示图标占位，点击播放按钮交给外部播放器。 -->
+                    <Border
+                        Background="{DynamicResource Sem.Color.SurfaceContainerLow}"
+                        BorderBrush="{DynamicResource Sem.Color.OutlineVariant}"
+                        BorderThickness="1"
+                        CornerRadius="{x:Static foundation:ShapeTokens.CornerL}"
+                        ClipToBounds="True"
+                        Height="160">
+                        <Grid>
+                            <Image
+                                Source="{Binding Thumbnail}"
+                                Stretch="UniformToFill"
+                                IsVisible="{Binding Thumbnail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <icons:PackIconPhosphorIcons
+                                Kind="MusicNotes"
+                                Width="48"
+                                Height="48"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                IsVisible="{Binding !IsVideo}" />
+                            <icons:PackIconPhosphorIcons
+                                Kind="FilmSlate"
+                                Width="48"
+                                Height="48"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                IsVisible="{Binding ShowVideoPlaceholder}" />
+                            <Button
+                                Classes="tonal"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom"
+                                Margin="8"
+                                Command="{Binding PlayCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <icons:PackIconPhosphorIcons Kind="Play" Width="18" Height="18" VerticalAlignment="Center" />
+                                    <TextBlock Text="{DynamicResource ExportShare.Play}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock
+                        Text="{Binding FileName}"
+                        TextWrapping="Wrap"
+                        TextTrimming="CharacterEllipsis"
+                        MaxLines="2" />
+
+                    <!-- 分享目标：已安装的应用才显示，“更多”始终显示。 -->
+                    <WrapPanel Orientation="Horizontal">
+                        <Button
+                            Classes="tonal"
+                            Margin="0,0,8,8"
+                            IsVisible="{Binding IsYouTubeAvailable}"
+                            Command="{Binding ShareYouTubeCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <icons:PackIconPhosphorIcons Kind="YoutubeLogo" Width="18" Height="18" VerticalAlignment="Center" />
+                                <TextBlock Text="YouTube" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            Classes="tonal"
+                            Margin="0,0,8,8"
+                            IsVisible="{Binding IsTikTokAvailable}"
+                            Command="{Binding ShareTikTokCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <icons:PackIconPhosphorIcons Kind="TiktokLogo" Width="18" Height="18" VerticalAlignment="Center" />
+                                <TextBlock Text="TikTok" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            Classes="tonal"
+                            Margin="0,0,8,8"
+                            IsVisible="{Binding IsDiscordAvailable}"
+                            Command="{Binding ShareDiscordCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <icons:PackIconPhosphorIcons Kind="DiscordLogo" Width="18" Height="18" VerticalAlignment="Center" />
+                                <TextBlock Text="Discord" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            Classes="tonal"
+                            Margin="0,0,8,8"
+                            Command="{Binding ShareMoreCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <icons:PackIconPhosphorIcons Kind="ShareNetwork" Width="18" Height="18" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource ExportShare.More}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+
+                    <TextBlock
+                        Text="{DynamicResource ExportShare.Hint}"
+                        FontSize="11"
+                        Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+    </dialogs:DialogShell>
+</UserControl>

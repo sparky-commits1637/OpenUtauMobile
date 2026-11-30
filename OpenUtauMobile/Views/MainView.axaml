@@ -33,6 +33,8 @@
                 <ContentControl x:Name="PageHost" Content="{Binding CurrentViewModel}" />
                 <!-- 告警中心属于内容层，打开模态弹窗时保留显示并位于遮罩下方。 -->
                 <warnings:WarningOverlay x:Name="WarningOverlay" />
+                <!-- 启动动画：叠在导航页之上，加载期间停在完整 Logo，加载完成后继续播放并揭开主界面。 -->
+                <controls:IntroOverlay x:Name="IntroOverlay" IsHitTestVisible="False" />
             </Panel>
         </dialogHostAvalonia:DialogHost>
         <Panel x:Name="PerformanceLayer" IsHitTestVisible="False">

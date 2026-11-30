@@ -4,6 +4,8 @@
         <TargetFramework>net10.0-android36.0</TargetFramework>
         <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
         <Nullable>enable</Nullable>
+        <!-- 视频编码器直接写入 MediaCodec 输入图像的原生内存。 -->
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <ApplicationTitle>OpenUtau Mobile 预览版</ApplicationTitle>
         <AndroidPackageFormat>apk</AndroidPackageFormat>
         <!-- 将程序集随 APK 部署，避免启动时逐个加载导致 ANR。 -->
@@ -25,6 +27,11 @@
     <!-- 发布模式 -->
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
         <AndroidCreatePackagePerAbi>True</AndroidCreatePackagePerAbi>
+    </PropertyGroup>
+    <!-- 通用包：一个 APK 同时含 arm64 / arm / x64（CI 的 [universal] 构建通过 -p:UniversalApk=true 开启）。 -->
+    <PropertyGroup Condition="'$(UniversalApk)' == 'true'">
+        <RuntimeIdentifiers>android-arm64;android-arm;android-x64</RuntimeIdentifiers>
+        <AndroidCreatePackagePerAbi>false</AndroidCreatePackagePerAbi>
     </PropertyGroup>
     <!-- 静态资源 -->
     <ItemGroup>

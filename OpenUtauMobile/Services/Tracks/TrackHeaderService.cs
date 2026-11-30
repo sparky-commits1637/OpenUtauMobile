@@ -30,9 +30,17 @@ public class TrackHeaderService : ITrackHeaderService
 
     public async Task<USinger?> PickSingerAsync(USinger? currentSinger = null)
     {
-        if (ServiceHub.DesktopSingerPicker != null) return await ServiceHub.DesktopSingerPicker(currentSinger);
-        using SingerPickerViewModel picker = new();
-        return await PopupService.Show<USinger?>(new SingerPickerPopup(), picker);
+        USinger? picked;
+        if (ServiceHub.DesktopSingerPicker != null) picked = await ServiceHub.DesktopSingerPicker(currentSinger);
+        else
+        {
+            using SingerPickerViewModel picker = new();
+            picked = await PopupService.Show<USinger?>(new SingerPickerPopup(), picker);
+        }
+        // 首次使用时展示歌手的 readme 条款；未同意则不返回该歌手。
+        if (picked != null && !ReferenceEquals(picked, currentSinger)
+            && !await VoicebankTermsService.EnsureAcceptedAsync(picked)) return null;
+        return picked;
     }
 
     public Task<Phonemizer?> PickPhonemizerAsync() => PickPhonemizerAsync(null);

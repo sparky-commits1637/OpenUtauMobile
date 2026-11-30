@@ -22,8 +22,10 @@ using OpenUtauMobile.Helpers;
 using OpenUtauMobile.Services;
 using OpenUtauMobile.Services.Dialogs;
 using OpenUtauMobile.Services.Editor;
+using OpenUtauMobile.Services.Platform;
 using OpenUtauMobile.Services.Projects;
 using OpenUtauMobile.Services.Tracks;
+using OpenUtauMobile.Services.VideoExport;
 using OpenUtauMobile.Storage;
 using OpenUtauMobile.Themes.OpenUtauMobile.Runtime.Generation;
 using ReactiveUI;
@@ -880,12 +882,53 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     {
         EditorMoreViewModel vm = new()
         {
-            CanBatchEdit = PianoRollViewModel.EditingVoicePart != null
+            CanBatchEdit = PianoRollViewModel.EditingVoicePart != null,
+            CanExportPianoRollVideo = PianoRollViewModel.EditingVoicePart != null
         };
         EditorMoreAction action = await Dispatcher.UIThread.InvokeAsync(() =>
             PopupService.Show<EditorMoreAction>(new EditorMorePopup(), vm));
 
         await ExecuteEditorActionAsync(action);
+    }
+
+    /// <summary>勾选若干轨道，选择一个歌手，并逐轨套用（沿用单轨切换歌手的全部逻辑）。</summary>
+    private async Task BatchSetSingerAsync()
+    {
+        if (_disposed || IsLoadingProject || DocManager.Inst.HasOpenUndoGroup) return;
+        UProject project = DocManager.Inst.Project;
+        if (project.tracks.Count == 0) return;
+        BatchSingerViewModel picker = new(project.tracks);
+        List<UTrack>? chosen = await Dispatcher.UIThread.InvokeAsync(() =>
+            PopupService.Show<List<UTrack>?>(new BatchSingerPopup(), picker));
+        if (chosen is not { Count: > 0 }) return;
+
+        USinger? singer = await TrackHeaderService.Inst.PickSingerAsync(null);
+        if (singer == null || !ReferenceEquals(project, DocManager.Inst.Project)) return;
+
+        int done = 0;
+        foreach (UTrack track in chosen)
+        {
+            if (_disposed || !project.tracks.Contains(track)) continue;
+            using TrackHeaderViewModel header = new(track);
+            await header.SetSingerAsync(singer);
+            done++;
+        }
+        ToastService.Enqueue(string.Format(
+            LocalizedText.S("BatchSinger.Done", "Singer set on {0} track(s)"), done));
+    }
+
+    /// <summary>清空渲染缓存后重新渲染整个工程，用于预览声音过期时强制刷新。</summary>
+    private async Task ForceRerenderAsync()
+    {
+        if (_disposed || IsLoadingProject) return;
+        await Task.Run(() =>
+        {
+            Directory.CreateDirectory(PathManager.Inst.CachePath);
+            PathManager.Inst.ClearCache();
+        });
+        DocManager.Inst.ExecuteCmd(new ValidateProjectNotification());
+        DocManager.Inst.ExecuteCmd(new PreRenderNotification());
+        ToastService.Enqueue(LocalizedText.S("EditorMore.ForceRerender.Done", "Cache cleared. Re-rendering…"));
     }
 
     public async Task ExecuteEditorActionAsync(EditorMoreAction action)
@@ -894,6 +937,12 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         {
             case EditorMoreAction.BatchEdit:
                 await PianoRollViewModel.ShowBatchEditPopupAsync();
+                break;
+            case EditorMoreAction.ForceRerender:
+                await ForceRerenderAsync();
+                break;
+            case EditorMoreAction.BatchSinger:
+                await BatchSetSingerAsync();
                 break;
             case EditorMoreAction.ExpressionGraphs:
                 if (_disposed || IsLoadingProject || Navigator.CurrentViewModel != this) break;
@@ -914,6 +963,9 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                 break;
             case EditorMoreAction.ExportAudio:
                 _ = ShowExportAudioPopupAsync();
+                break;
+            case EditorMoreAction.ExportPianoRollVideo:
+                _ = ShowExportPianoRollVideoPopupAsync();
                 break;
             case EditorMoreAction.SaveAsTemplate:
                 await SaveAsTemplateAsync();
@@ -1819,8 +1871,37 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             initialDirectory = Path.GetDirectoryName(projectFilePath) ?? string.Empty;
         }
 
-        ExportAudioPopupViewModel vm = new(defaultFileName, initialDirectory, ExecuteAudioExportAsync);
+        // 缩混导出成功后记下文件，导出弹窗关闭后再显示分享窗口；分轨会产生多个文件，不显示分享窗口。
+        string? sharePath = null;
+        ExportAudioPopupViewModel vm = new(defaultFileName, initialDirectory, async request =>
+        {
+            bool success = await ExecuteAudioExportAsync(request);
+            if (success && request.Mode == ExportAudioMode.Mixdown)
+            {
+                sharePath = request.ExportPath;
+            }
+
+            return success;
+        });
         await PopupService.Show<object?>(new ExportAudioPopup(), vm);
+        await ShowExportSharePopupAsync(sharePath, false);
+    }
+
+    /// <summary>
+    /// 导出完成后打开分享窗口。平台未提供分享能力或文件不存在时不显示。
+    /// </summary>
+    /// <param name="filePath">导出文件路径；为空表示本次没有可分享的文件。</param>
+    /// <param name="isVideo">是否为视频。</param>
+    private static async Task ShowExportSharePopupAsync(string? filePath, bool isVideo)
+    {
+        IPlatformShareService? shareService = ServiceHub.PlatformShareService;
+        if (shareService == null || string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+        {
+            return;
+        }
+
+        ExportSharePopupViewModel vm = new(filePath, isVideo, shareService);
+        await PopupService.Show<object?>(new ExportSharePopup(), vm);
     }
 
     /// <summary>
@@ -1830,6 +1911,11 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     /// <returns></returns>
     private async Task<bool> ExecuteAudioExportAsync(ExportAudioRequest request)
     {
+        // 后台保活与通知；音频渲染没有进度回调也不可取消，通知显示为不确定进度。
+        string exportFileName = Path.GetFileName(request.ExportPath);
+        IExportNotificationSession? notification = ServiceHub.PlatformExportNotificationService?.Begin(
+            L.S("ExportNotification.Audio.Title"), exportFileName, null);
+        bool exported = false;
         try
         {
             DateTime startedAt = DateTime.UtcNow;
@@ -1873,6 +1959,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                 Preferences.Save();
             }
 
+            exported = success;
             return success;
         }
         catch (Exception ex)
@@ -1880,6 +1967,112 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             Log.Error(ex, "Failed to export audio. mode={Mode}, path={Path}", request.Mode, request.ExportPath);
             ToastService.Enqueue(L.S("ExportAudioPopup.Toast.Failed"));
             return false;
+        }
+        finally
+        {
+            notification?.Complete(
+                L.S(exported ? "ExportNotification.Done.Title" : "ExportNotification.Failed.Title"),
+                exportFileName);
+        }
+    }
+
+    /// <summary>
+    /// 打开钢琴卷帘视频导出弹窗。录制对象是钢琴卷帘当前正在编辑的人声分片。
+    /// </summary>
+    private async Task ShowExportPianoRollVideoPopupAsync()
+    {
+        if (PianoRollViewModel.EditingVoicePart == null)
+        {
+            return;
+        }
+
+        string projectFilePath = DocManager.Inst.Project.FilePath;
+        string defaultFileName = string.IsNullOrWhiteSpace(projectFilePath)
+            ? "piano_roll"
+            : Path.GetFileNameWithoutExtension(projectFilePath) + "_piano_roll";
+
+        string initialDirectory = Preferences.Default.LastSaveProjectDirectory;
+        if (string.IsNullOrWhiteSpace(initialDirectory) && !string.IsNullOrWhiteSpace(projectFilePath))
+        {
+            initialDirectory = Path.GetDirectoryName(projectFilePath) ?? string.Empty;
+        }
+
+        // 视频导出成功后记下文件，导出弹窗关闭后再显示分享窗口。
+        string? sharePath = null;
+        ExportPianoRollVideoPopupViewModel vm = new(defaultFileName, initialDirectory, async (request, progress, ct) =>
+        {
+            bool success = await ExecutePianoRollVideoExportAsync(request, progress, ct);
+            if (success)
+            {
+                sharePath = request.ExportPath;
+            }
+
+            return success;
+        });
+        await PopupService.Show<object?>(new ExportPianoRollVideoPopup(), vm);
+        await ShowExportSharePopupAsync(sharePath, true);
+    }
+
+    /// <summary>
+    /// 渲染并导出钢琴卷帘视频。必须在 UI 线程调用：场景快照要读取工程与歌手，逐帧渲染由导出器自行切到后台线程。
+    /// </summary>
+    private async Task<bool> ExecutePianoRollVideoExportAsync(
+        ExportPianoRollVideoRequest request, IProgress<double> progress, System.Threading.CancellationToken ct)
+    {
+        UVoicePart? part = PianoRollViewModel.EditingVoicePart;
+        if (part == null)
+        {
+            return false;
+        }
+
+        // 离线渲染耗时较长，导出期间强制常亮，避免锁屏后系统限制后台算力。
+        ServiceHub.PlatformDisplayService?.SetKeepScreenOnOverride(true);
+        // 后台保活与通知；通知上的取消按钮与弹窗的取消共用同一个取消链路。
+        string exportFileName = Path.GetFileName(request.ExportPath);
+        using System.Threading.CancellationTokenSource linkedCts =
+            System.Threading.CancellationTokenSource.CreateLinkedTokenSource(ct);
+        IExportNotificationSession? notification = ServiceHub.PlatformExportNotificationService?.Begin(
+            L.S("ExportNotification.Video.Title"), exportFileName, linkedCts.Cancel);
+        string resultTitleKey = "ExportNotification.Failed.Title";
+        try
+        {
+            // 在 UI 线程创建，回调回到 UI 线程后同时更新弹窗与通知。
+            Progress<double> forwardProgress = new(value =>
+            {
+                progress.Report(value);
+                notification?.Report(value);
+            });
+            await PianoRollVideoExporter.ExportAsync(
+                DocManager.Inst.Project, part, request.Options, request.ExportPath, forwardProgress, linkedCts.Token);
+            await ServiceHub.FlushFileSystemAsync();
+            resultTitleKey = "ExportNotification.Done.Title";
+            ToastService.Enqueue(L.S("ExportVideoPopup.Toast.Success"));
+
+            string? directory = Path.GetDirectoryName(request.ExportPath);
+            if (!string.IsNullOrWhiteSpace(directory))
+            {
+                Preferences.Default.LastSaveProjectDirectory = directory;
+                Preferences.Save();
+            }
+
+            return true;
+        }
+        catch (OperationCanceledException)
+        {
+            resultTitleKey = "ExportNotification.Cancelled.Title";
+            ToastService.Enqueue(L.S("ExportVideoPopup.Toast.Cancelled"));
+            return false;
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to export piano roll video. path={Path}", request.ExportPath);
+            ToastService.Enqueue(L.S("ExportVideoPopup.Toast.Failed"));
+            return false;
+        }
+        finally
+        {
+            ServiceHub.PlatformDisplayService?.SetKeepScreenOnOverride(false);
+            notification?.Complete(L.S(resultTitleKey), exportFileName);
         }
     }
 

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 允许把任意位置的导出文件通过 FileProvider 分享给其他应用。 -->
+<paths>
+    <root-path name="root" path="." />
+</paths>

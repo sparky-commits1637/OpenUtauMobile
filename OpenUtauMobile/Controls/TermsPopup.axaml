@@ -1,0 +1,45 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="clr-namespace:OpenUtauMobile.ViewModels"
+    xmlns:dialogs="clr-namespace:OpenUtauMobile.Controls"
+    xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
+    x:Class="OpenUtauMobile.Controls.TermsPopup"
+    x:DataType="vm:TermsViewModel"
+    Classes="PopupDialogRoot">
+    <dialogs:DialogShell CloseCommand="{Binding KeepCommand}" Header="{Binding Title}">
+        <!-- 底部操作：询问阶段为 同意 / 不同意；拒绝后为 删除 / 暂不使用 / 返回 -->
+        <dialogs:DialogShell.Footer>
+            <Panel>
+                <dialogs:DialogActions IsVisible="{Binding IsAsking}">
+                    <Button Classes="DialogAction" Content="{Binding DisagreeLabel}" Command="{Binding DisagreeCommand}" />
+                    <Button Classes="DialogAction DialogPrimary" dialogs:DialogShell.IsDefaultAction="True"
+                            Content="{Binding AgreeLabel}" Command="{Binding AgreeCommand}" />
+                </dialogs:DialogActions>
+                <dialogs:DialogActions IsVisible="{Binding IsDeclining}">
+                    <Button Classes="DialogAction" Content="{Binding BackLabel}" Command="{Binding BackCommand}" />
+                    <Button Classes="DialogAction" Content="{Binding KeepLabel}" Command="{Binding KeepCommand}" />
+                    <Button Classes="DialogAction DialogDestructive" Content="{Binding DeleteLabel}" Command="{Binding DeleteCommand}" />
+                </dialogs:DialogActions>
+            </Panel>
+        </dialogs:DialogShell.Footer>
+        <StackPanel Margin="12" Spacing="8">
+            <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" IsVisible="{Binding IsAsking}" />
+            <TextBlock Text="{Binding DeclineIntro}" TextWrapping="Wrap" IsVisible="{Binding IsDeclining}" />
+            <!-- readme 文件名与展开 / 收起按钮 -->
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding FileName}" Opacity="0.7" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <Button Grid.Column="1" Classes="TopBarBtn" Command="{Binding ToggleExpandCommand}">
+                    <Panel>
+                        <ContentControl Content="{iconPacks:PhosphorIcons ArrowsOut}" IsVisible="{Binding !IsExpanded}" />
+                        <ContentControl Content="{iconPacks:PhosphorIcons ArrowsIn}" IsVisible="{Binding IsExpanded}" />
+                    </Panel>
+                </Button>
+            </Grid>
+            <!-- readme 正文，可滚动、可选择复制 -->
+            <ScrollViewer Height="{Binding TextHeight}" HorizontalScrollBarVisibility="Disabled">
+                <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+            </ScrollViewer>
+        </StackPanel>
+    </dialogs:DialogShell>
+</UserControl>
