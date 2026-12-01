@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/custom-resampler-manager
+      - feature/material-expressive
 
 permissions:
   contents: write
