@@ -27,7 +27,7 @@ public static class DialogTokens
     public static Thickness BodyPadding => new(24, 8);
     public static Thickness FooterPadding => new(24, 16, 24, 24);
     public static double TitleSize => TypographyTokens.TitleLSize;
-    public static CornerRadius CornerRadius => ShapeTokens.CornerXL;
+    public static CornerRadius CornerRadius => ShapeTokens.CornerExtraLarge;
     public static CornerRadius ActionCornerRadius => ButtonTokens.ActionCornerRadius;
     public static Thickness ActionPadding => ButtonTokens.ActionPadding;
 }

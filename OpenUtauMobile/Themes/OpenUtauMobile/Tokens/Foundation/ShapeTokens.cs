@@ -11,6 +11,12 @@ public static class ShapeTokens
     public static CornerRadius CornerM => new(8);
     public static CornerRadius CornerL => new(12);
     public static CornerRadius CornerXL => new(16);
+    /// <summary>Material 3 Expressive 的 Large Increased 圆角（20dp）。</summary>
+    public static CornerRadius CornerLargeIncreased => new(20);
     public static CornerRadius CornerXXXL => new(24);
+    /// <summary>Material 3 Expressive 的 Extra Large 圆角（28dp），用于对话框等大面积容器。</summary>
+    public static CornerRadius CornerExtraLarge => new(28);
     public static CornerRadius CornerXXXXXL => new(32);
+    /// <summary>Material 3 Expressive 的 Extra Extra Large 圆角（48dp）。</summary>
+    public static CornerRadius CornerExtraExtraLarge => new(48);
 }
