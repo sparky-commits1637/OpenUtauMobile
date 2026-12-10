@@ -65,8 +65,13 @@ namespace OpenUtau.Classic {
         public Task<RenderResult> RenderInternal(RenderPhrase phrase, Progress progress, int trackNo, CancellationTokenSource cancellation, bool isPreRender) {
             var resamplerItems = new List<ResamplerItem>();
             foreach (var phone in phrase.phones) {
-                resamplerItems.Add(new ResamplerItem(phrase, phone));
+                resamplerItems.Add(new ResamplerItem(phrase, phone, allowNearby: true));
             }
+            // 记录这一轮有多少音符直接用缓存、多少复用了旧音频、多少真正要重新重采样。
+            int cachedCount = resamplerItems.Count(item => item.wasCached);
+            int nearbyCount = resamplerItems.Count(item => item.reusedNearby);
+            Log.Information("Classic render: {Total} notes, {Cached} cached, {Nearby} reused nearby, {Rendered} to resample",
+                resamplerItems.Count, cachedCount, nearbyCount, resamplerItems.Count - cachedCount - nearbyCount);
             var task = Task.Run(() => {
                 Parallel.ForEach(source: resamplerItems, parallelOptions: new ParallelOptions() {
                     MaxDegreeOfParallelism = Preferences.Default.NumRenderThreads

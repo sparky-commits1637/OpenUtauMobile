@@ -320,6 +320,12 @@
   <data name="Settings.Render.PreRender.Desc" xml:space="preserve">
     <value>Попередньо рендерить аудіо у фоновому режимі для плавнішого відтворення</value>
   </data>
+  <data name="Settings.Render.PreviewTolerance" xml:space="preserve">
+    <value>Preview reuse tolerance</value>
+  </data>
+  <data name="Settings.Render.PreviewTolerance.Desc" xml:space="preserve">
+    <value>When you edit a note, neighbouring notes whose edges changed by less than this are not rendered again while previewing. Exports are always exact. 0 turns it off.</value>
+  </data>
   <data name="Settings.Render.ThreadCount" xml:space="preserve">
     <value>Кількість потоків рендерингу</value>
   </data>

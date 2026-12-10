@@ -114,6 +114,7 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
                 DocManager.Inst.Initialize(mainThread, mainScheduler);
                 GlobalErrorSubscriber.Instance.Register();
                 VoicebankUsageService.Instance.Start();
+                RenderThreadDefaults.ApplyOnce(); // 渲染线程数的一次性默认值
                 Log.Information("DocManager初始化完成");
 
                 // ---- 阶段 4：插件 ----

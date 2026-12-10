@@ -357,6 +357,14 @@ namespace OpenUtau.Core.Util {
             public bool DetachPianoRoll = true;
 
             #region OpenUtau Mobile 特定选项
+            /// <summary>渲染线程数的一次性默认值是否已经应用过。</summary>
+            public bool RenderThreadsDefaultApplied = false;
+
+            /// <summary>
+            /// 经典渲染预览时，相邻音符仅边缘音高变化不超过该音分数就复用旧音频；0 表示关闭。导出始终精确渲染。
+            /// </summary>
+            public int ClassicPreviewToleranceCents = 10;
+
             /// <summary>告警悬浮球贴靠侧：0 为左侧，1 为右侧。</summary>
             public int WarningOrbDockSide = 1;
 

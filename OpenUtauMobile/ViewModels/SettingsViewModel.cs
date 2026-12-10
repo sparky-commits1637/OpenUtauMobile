@@ -593,6 +593,10 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
     [Reactive]
     public int NumRenderThreads { get; set; }
 
+    /// <summary>经典渲染预览时，相邻音符边缘音高变化在此音分以内就复用旧音频；0 表示关闭。</summary>
+    [Reactive]
+    public int ClassicPreviewToleranceCents { get; set; }
+
     /// <summary>可选机器学习运行器后端列表。</summary>
     [Reactive]
     public IReadOnlyList<OnnxRunnerOption> AvailableOnnxRunners { get; private set; } = [];
@@ -1309,6 +1313,7 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
         DiffSingerStepsPitch = Preferences.Default.DiffSingerStepsPitch;
         PreRenderEnabled = Preferences.Default.PreRender;
         NumRenderThreads = Preferences.Default.NumRenderThreads;
+        ClassicPreviewToleranceCents = Preferences.Default.ClassicPreviewToleranceCents;
 
         this.WhenAnyValue(x => x.PerformanceMonitorEnabled)
             .Skip(1)
@@ -1360,6 +1365,14 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
             .Subscribe(value =>
             {
                 Preferences.Default.NumRenderThreads = value;
+                Preferences.Save();
+            })
+            .DisposeWith(_disposables);
+        this.WhenAnyValue(x => x.ClassicPreviewToleranceCents)
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                Preferences.Default.ClassicPreviewToleranceCents = value;
                 Preferences.Save();
             })
             .DisposeWith(_disposables);

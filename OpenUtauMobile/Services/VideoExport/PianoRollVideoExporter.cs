@@ -42,7 +42,11 @@ public static class PianoRollVideoExporter
             if (options.IncludeAudio)
             {
                 wavPath = Path.Combine(Path.GetTempPath(), $"pianoroll_mix_{Guid.NewGuid():N}.wav");
-                await PlaybackManager.Inst.RenderMixdown(project, wavPath);
+                // 导出必须逐音符精确渲染，不使用预览时的微小变化复用。
+                using (OpenUtau.Classic.NoteRenderMemory.BeginExact())
+                {
+                    await PlaybackManager.Inst.RenderMixdown(project, wavPath);
+                }
                 // 混音失败时退化为无声视频，而不是让整次导出失败。
                 if (!File.Exists(wavPath))
                 {

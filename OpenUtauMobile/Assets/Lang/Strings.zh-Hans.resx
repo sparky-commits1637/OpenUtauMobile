@@ -379,6 +379,12 @@
   <data name="Settings.Render.PreRender.Desc" xml:space="preserve">
     <value>启用后将在后台提前渲染音频，提升播放流畅度</value>
   </data>
+  <data name="Settings.Render.PreviewTolerance" xml:space="preserve">
+    <value>预览复用容差</value>
+  </data>
+  <data name="Settings.Render.PreviewTolerance.Desc" xml:space="preserve">
+    <value>编辑音符后，相邻音符的边缘音高变化小于此值时，预览不会重新渲染它们。导出始终精确渲染。0 表示关闭。</value>
+  </data>
   <data name="Settings.Render.ThreadCount" xml:space="preserve">
     <value>渲染线程数</value>
   </data>

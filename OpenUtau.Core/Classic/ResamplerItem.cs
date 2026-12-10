@@ -43,7 +43,13 @@ namespace OpenUtau.Classic {
 
         public ulong hash;
 
-        public ResamplerItem(RenderPhrase phrase, RenderPhone phone) {
+        /// <summary>构造时输出文件已经在缓存里，不需要再渲染。</summary>
+        public bool wasCached;
+        /// <summary>预览时因为只是边缘音高有极小变化，复用了上一次的音频。</summary>
+        public bool reusedNearby;
+
+        /// <param name="allowNearby">预览渲染时允许复用边缘音高仅有极小变化的旧音频。</param>
+        public ResamplerItem(RenderPhrase phrase, RenderPhone phone, bool allowNearby = false) {
             this.phrase = phrase;
             this.phone = phone;
 
@@ -126,6 +132,10 @@ namespace OpenUtau.Classic {
             hash = Hash();
             outputFile = Path.Join(PathManager.Inst.CachePath,
                 $"res-{XXH32.DigestOf(Encoding.UTF8.GetBytes(phrase.singer.Id)):x8}-{hash:x16}.wav");
+            wasCached = File.Exists(outputFile);
+            if (allowNearby) {
+                ReuseNearby();
+            }
 
             phrase.AddCacheFile(inputTemp);
             phrase.AddCacheFile(outputFile);
@@ -141,7 +151,27 @@ namespace OpenUtau.Classic {
             return builder.ToString();
         }
 
-        ulong Hash() {
+        /// <summary>
+        /// 预览时，如果这个音符与上一次渲染相比只有两端的音高有极小变化，就沿用上一次的输出文件。
+        /// 沿用时不更新记录，这样多次微小变化不会累积成明显的偏差。
+        /// </summary>
+        void ReuseNearby() {
+            string key = $"{phrase.singer.Id}|{phrase.position + phone.position}|{phone.phoneme}|{resampler}|{inputFile}";
+            ulong shape = Hash(false);
+            if (!wasCached && !NoteRenderMemory.IsExact
+                && NoteRenderMemory.TryGet(key, out var last)
+                && last.Shape == shape
+                && File.Exists(last.File)
+                && NoteRenderMemory.WithinEdgeTolerance(last.Pitches, pitches, Core.Util.Preferences.Default.ClassicPreviewToleranceCents)) {
+                outputFile = last.File;
+                reusedNearby = true;
+                return;
+            }
+            NoteRenderMemory.Set(key, new NoteRenderMemory.Entry(outputFile, (int[])pitches.Clone(), shape));
+        }
+
+        /// <param name="includePitches">为 false 时不含音高，用来判断“除音高外是否完全相同”。</param>
+        ulong Hash(bool includePitches = true) {
             using (var stream = new MemoryStream()) {
                 using (var writer = new BinaryWriter(stream)) {
                     writer.Write(resampler.ToString());
@@ -165,8 +195,10 @@ namespace OpenUtau.Classic {
                     writer.Write(skipOver);
 
                     writer.Write(tempo);
-                    foreach (int pitch in pitches) {
-                        writer.Write(pitch);
+                    if (includePitches) {
+                        foreach (int pitch in pitches) {
+                            writer.Write(pitch);
+                        }
                     }
                     foreach (var curve in new[] { tension, breathiness, voicing, gender, growl }) {
                         if (curve != null) {

@@ -1838,6 +1838,8 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         IExportNotificationSession? notification = ServiceHub.PlatformExportNotificationService?.Begin(
             L.S("ExportNotification.Audio.Title"), exportFileName, null);
         bool exported = false;
+        // 导出必须逐音符精确渲染，不使用预览时的微小变化复用。
+        using IDisposable exactRender = OpenUtau.Classic.NoteRenderMemory.BeginExact();
         try
         {
             DateTime startedAt = DateTime.UtcNow;

@@ -1035,6 +1035,33 @@
                                                        Text="{DynamicResource Settings.Render.ThreadCount.Desc}"
                                                        FontSize="12" />
                                         </StackPanel>
+
+                                        <Border Height="1"
+                                                Margin="-20,0,-20,0"
+                                                Opacity="0.08"
+                                                Background="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+
+                                        <!-- 预览时对相邻音符边缘音高微小变化的容差；导出始终精确渲染。 -->
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                                <TextBlock Text="{DynamicResource Settings.Render.PreviewTolerance}"
+                                                           Classes="SettingItemTitle" />
+                                                <TextBlock Classes="SettingValue">
+                                                    <Run Text="{Binding ClassicPreviewToleranceCents}" />
+                                                    <Run Text=" cents" FontWeight="Normal"
+                                                         FontSize="{x:Static semantic:TypographyTokens.BodyLSize}" Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <Slider Classes="SettingSlider" Minimum="0" Maximum="30"
+                                                    Value="{Binding ClassicPreviewToleranceCents, Mode=TwoWay}"
+                                                    sliderTheme:SliderValueIndicator.ValueText="{Binding ClassicPreviewToleranceCents, StringFormat='{}{0} cents'}"
+                                                    AutomationProperties.Name="{DynamicResource Settings.Render.PreviewTolerance}"
+                                                    TickFrequency="1"
+                                                    IsSnapToTickEnabled="True" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Render.PreviewTolerance.Desc}"
+                                                       FontSize="12" />
+                                        </StackPanel>
                                     </StackPanel>
                                 </Border>
 
