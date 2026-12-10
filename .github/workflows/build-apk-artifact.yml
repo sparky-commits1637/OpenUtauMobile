@@ -42,7 +42,7 @@ jobs:
           log-accepted-android-sdk-licenses: false
 
       - name: Install Android workload
-        run: dotnet workload install android --skip-manifest-update
+        run: dotnet workload install android
 
       - name: Setup native Bazel build tools
         uses: ./.github/actions/setup-worldline
@@ -151,7 +151,7 @@ jobs:
           log-accepted-android-sdk-licenses: false
 
       - name: Install Android workload
-        run: dotnet workload install android --skip-manifest-update
+        run: dotnet workload install android
 
       - name: Setup native Bazel build tools
         uses: ./.github/actions/setup-worldline
