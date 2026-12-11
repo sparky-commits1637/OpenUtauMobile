@@ -14,6 +14,7 @@ public class ViewLocator : IDataTemplate
     private static readonly IReadOnlyDictionary<Type, Func<Control>> ViewFactories = new Dictionary<Type, Func<Control>>
     {
         [typeof(AboutViewModel)] = static () => new AboutView(),
+        [typeof(BackupViewModel)] = static () => new BackupView(),
         [typeof(DependencyManagerViewModel)] = static () => new DependencyManagerView(),
         [typeof(DiffSingerSetupViewModel)] = static () => new DiffSingerSetupView(),
         [typeof(EditorViewModel)] = static () => new EditorView(),

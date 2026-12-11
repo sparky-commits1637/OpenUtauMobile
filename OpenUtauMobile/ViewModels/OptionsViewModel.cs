@@ -19,6 +19,8 @@ public class OptionsViewModel : NavigateViewModelBase
     /// <summary>仅在平台注册了沙箱传输能力时显示文件管理入口。</summary>
     public bool IsSandboxFileManagerAvailable => ServiceHub.SandboxFileTransferService != null;
     public ReactiveCommand<Unit, Unit> OpenSandboxFileManagerCommand { get; }
+    /// <summary>打开 .oubf 备份与还原页面。</summary>
+    public ReactiveCommand<Unit, Unit> OpenBackupCommand { get; }
     public ReactiveCommand<Unit, Unit> OpenHelpCommand { get; }
     public ReactiveCommand<Unit, Unit> OpenExportLogsCommand { get; }
     public ReactiveCommand<Unit, Unit> OpenAboutCommand { get; }
@@ -31,6 +33,7 @@ public class OptionsViewModel : NavigateViewModelBase
         OpenPluginManagerCommand = ReactiveCommand.Create(() => Navigator.Navigate(new PluginManagerViewModel(Navigator)));
         OpenResamplerCatalogCommand = ReactiveCommand.Create(() => Navigator.Navigate(new ResamplerCatalogViewModel(Navigator)));
         OpenSandboxFileManagerCommand = ReactiveCommand.Create(() => Navigator.Navigate(new SandboxFileManagerViewModel(Navigator)));
+        OpenBackupCommand = ReactiveCommand.Create(() => Navigator.Navigate(new BackupViewModel(Navigator)));
         OpenHelpCommand = ReactiveCommand.Create(OnOpenHelp);
         OpenExportLogsCommand = ReactiveCommand.Create(OnOpenExportLogs);
         OpenAboutCommand = ReactiveCommand.Create(OnOpenAbout);

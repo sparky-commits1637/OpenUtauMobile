@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:OpenUtauMobile.ViewModels"
+             xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
+             xmlns:foundation="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Foundation"
+             mc:Ignorable="d"
+             x:Class="OpenUtauMobile.Views.BackupView"
+             x:DataType="vm:BackupViewModel">
+
+    <Panel Background="{DynamicResource Sem.Color.Surface}">
+        <DockPanel>
+            <!-- 顶栏：返回与标题 -->
+            <Border DockPanel.Dock="Top" Classes="TopBar">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                    <Button Grid.Column="0" Classes="TopBarBtn DesktopBack" Command="{Binding BackCommand}"
+                            ToolTip.Tip="{DynamicResource Common.Back}"
+                            Content="{iconPacks:PhosphorIcons ArrowLeft}" />
+                    <TextBlock Grid.Column="1" Classes="TopBarTitle" Text="Backup and restore (.oubf)" />
+                </Grid>
+            </Border>
+
+            <!-- 主体：创建备份与还原备份两个分组 -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="16,16,16,24" Spacing="12">
+
+                    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontWeight="SemiBold"
+                               IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Text="{Binding Progress}" TextTrimming="CharacterEllipsis" Opacity="0.6" FontSize="12"
+                               IsVisible="{Binding IsBusy}" />
+
+                    <!-- 创建备份 -->
+                    <Border Background="{DynamicResource Sem.Color.SurfaceContainerLow}"
+                            CornerRadius="{x:Static foundation:ShapeTokens.CornerXL}" Padding="16">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Create a backup" FontWeight="SemiBold" FontSize="16" />
+                            <TextBlock Text="Saves your projects, autosaves, singers, resamplers and settings into one .oubf file. Leave the password empty for an unprotected backup."
+                                       TextWrapping="Wrap" Opacity="0.7" />
+                            <TextBox Text="{Binding Password}" PasswordChar="●" PlaceholderText="Password (optional)" />
+                            <TextBox Text="{Binding Hint}" PlaceholderText="Password hint (optional, visible to anyone)" />
+                            <TextBlock Text="{Binding WarningText}" TextWrapping="Wrap" Opacity="0.7" FontSize="12" />
+                            <CheckBox IsChecked="{Binding UseRecovery}" Content="Add a recovery question (needs a password)" />
+                            <StackPanel Spacing="8" IsVisible="{Binding UseRecovery}">
+                                <ComboBox ItemsSource="{Binding Questions}" SelectedIndex="{Binding QuestionIndex}"
+                                          HorizontalAlignment="Stretch" />
+                                <TextBox Text="{Binding CustomQuestion}" PlaceholderText="Your question"
+                                         IsVisible="{Binding IsCustomQuestion}" />
+                                <TextBox Text="{Binding Answer}" PlaceholderText="Answer (not case-sensitive)" />
+                                <TextBlock Text="Pick an answer other people cannot guess. A weak answer weakens the protection."
+                                           TextWrapping="Wrap" Opacity="0.7" FontSize="12" />
+                            </StackPanel>
+                            <Button Content="Create backup" Command="{Binding CreateCommand}" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 还原备份 -->
+                    <Border Background="{DynamicResource Sem.Color.SurfaceContainerLow}"
+                            CornerRadius="{x:Static foundation:ShapeTokens.CornerXL}" Padding="16">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Restore a backup" FontWeight="SemiBold" FontSize="16" />
+                            <TextBlock Text="Existing files are never overwritten. A restored file whose name is already taken goes into a 'Restored backup' folder."
+                                       TextWrapping="Wrap" Opacity="0.7" />
+                            <Button Content="Choose .oubf file" Command="{Binding PickCommand}" HorizontalAlignment="Stretch" />
+                            <StackPanel Spacing="8" IsVisible="{Binding HasPicked}">
+                                <TextBlock Text="{Binding PickedName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <StackPanel Spacing="8" IsVisible="{Binding PickedEncrypted}">
+                                    <TextBlock Text="{Binding PickedHint, StringFormat='Hint: {0}'}" TextWrapping="Wrap"
+                                               IsVisible="{Binding PickedHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    <CheckBox IsChecked="{Binding RestoreWithAnswer}" IsVisible="{Binding PickedHasRecovery}"
+                                              Content="Use the recovery answer instead of the password" />
+                                    <TextBlock Text="{Binding PickedQuestion}" TextWrapping="Wrap" FontWeight="SemiBold"
+                                               IsVisible="{Binding RestoreWithAnswer}" />
+                                    <TextBox Text="{Binding RestoreSecret}" PasswordChar="●" PlaceholderText="Password or answer" />
+                                </StackPanel>
+                                <Button Content="Restore" Command="{Binding RestoreCommand}" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Panel>
+</UserControl>
