@@ -93,6 +93,7 @@ public class MainActivity : AvaloniaMainActivity
         ServiceHub.PlatformDisplayService = new AndroidDisplayService(() => CurrentActivity);
         ServiceHub.PlatformExportNotificationService = new AndroidExportNotificationService(() => CurrentActivity); // 后台导出通知
         ServiceHub.PlatformShareService = new AndroidShareService(() => CurrentActivity); // 导出完成后的分享
+        ServiceHub.SandboxFileTransferService = new OpenUtauMobile.Storage.StorageProviderSandboxTransferService(); // 沙箱文件与备份页面所需的文件传输能力
         ServiceHub.PianoRollVideoEncoderFactory = () => new AndroidPianoRollVideoEncoder(); // 钢琴卷帘视频导出的编码器
         AndroidGraphicsBackendProvider graphicsProvider = new();
         GraphicsBackendService graphicsService = new(graphicsProvider);
