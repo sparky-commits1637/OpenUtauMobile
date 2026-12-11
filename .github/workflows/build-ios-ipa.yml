@@ -1,8 +1,11 @@
 name: Build iOS IPA (experimental)
 
-# 仅手动触发：macOS 构建耗时长，且该产物是给 TrollStore 使用的未签名 IPA。
+# 仅手动触发或推送到 feature/ios-ipa-test 时运行（工作流不在默认分支，API 无法手动触发）：macOS 构建耗时长，且该产物是给 TrollStore 使用的未签名 IPA。
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/ios-ipa-test
 
 permissions:
   contents: read
