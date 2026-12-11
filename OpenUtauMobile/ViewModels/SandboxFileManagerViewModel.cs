@@ -64,7 +64,9 @@ namespace OpenUtauMobile.ViewModels
         ];
         /// <summary>显示工作区相对路径，不暴露沙箱外的设备目录。</summary>
         public string RelativePath => CurrentPath == _files.Root ? L.S("Sandbox.Root") :
-            L.S("Sandbox.Root") + " / " + Path.GetRelativePath(_files.Root, CurrentPath).Replace('\\', '/');
+            _files.IsInCache(CurrentPath)
+                ? L.S("Sandbox.Root") + " / cache / " + Path.GetRelativePath(_files.CacheRoot!, CurrentPath).Replace('\\', '/')
+                : L.S("Sandbox.Root") + " / " + Path.GetRelativePath(_files.Root, CurrentPath).Replace('\\', '/');
         public bool CanGoUp => CurrentPath != _files.Root && !IsBusy;
         public bool CanImportFolder => _transfer.CanImportFolder;
         public bool IsEmpty => Entries.Count == 0 && !IsBusy && string.IsNullOrEmpty(ErrorMessage);
@@ -110,7 +112,7 @@ namespace OpenUtauMobile.ViewModels
             RefreshCommand = ReactiveCommand.CreateFromTask(() => RunAsync(LoadAsync), idle);
             GoUpCommand = ReactiveCommand.CreateFromTask(() => RunAsync(async token =>
             {
-                if (CurrentPath != _files.Root) CurrentPath = _files.Resolve(Path.GetDirectoryName(CurrentPath)!);
+                if (CurrentPath != _files.Root) CurrentPath = _files.Resolve(_files.ParentOf(CurrentPath));
                 await LoadAsync(token);
             }), this.WhenAnyValue(model => model.CanGoUp));
             OpenCommand = ReactiveCommand.CreateFromTask<SandboxFileItemViewModel>(item => RunAsync(async token =>

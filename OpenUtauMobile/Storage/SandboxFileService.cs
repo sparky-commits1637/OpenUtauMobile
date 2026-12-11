@@ -27,17 +27,34 @@ namespace OpenUtauMobile.Storage
         /// <summary>当前宿主已注册的应用工作区根目录。</summary>
         public string Root { get; }
 
+        /// <summary>位于工作区之外的缓存目录（Android 的 CacheDir），仅在根目录中作为额外文件夹显示；与工作区重叠时为空。</summary>
+        public string? CacheRoot { get; }
+
         /// <summary>建立工作区边界，并查询工程是否仍占用资源。</summary>
         public SandboxFileService(Func<bool> hasActiveEditor)
         {
             Root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(PathManager.Inst.RootPath));
             _hasActiveEditor = hasActiveEditor;
+            string cache = Path.TrimEndingDirectorySeparator(Path.GetFullPath(PathManager.Inst.CachePath));
+            CacheRoot = IsWithin(cache, Root) || IsWithin(Root, cache) ? null : cache;
         }
+
+        /// <summary>返回上一级目录，缓存目录的上一级回到工作区根目录。</summary>
+        public string ParentOf(string path) =>
+            CacheRoot != null && string.Equals(path, CacheRoot, _comparison) ? Root : Path.GetDirectoryName(path)!;
+
+        /// <summary>判断路径是否位于缓存目录内。</summary>
+        public bool IsInCache(string path) => CacheRoot != null && IsWithin(path, CacheRoot);
 
         /// <summary>校验完整路径及其每层父目录，拒绝工作区外路径和链接。</summary>
         public string Resolve(string path)
         {
             string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+            if (CacheRoot != null && IsWithin(full, CacheRoot))
+            {
+                CheckLinks(full, CacheRoot);
+                return full;
+            }
             if (!IsWithin(full, Root)) throw new IOException(L.S("Sandbox.OutsideWorkspace"));
             CheckLinks(full, Root);
             return full;
@@ -47,7 +64,12 @@ namespace OpenUtauMobile.Storage
         public IReadOnlyList<FileSystemInfo> List(string path, CancellationToken cancellationToken = default)
         {
             DirectoryInfo directory = new(Resolve(path));
-            return directory.EnumerateFileSystemInfos()
+            IEnumerable<FileSystemInfo> entries = directory.EnumerateFileSystemInfos();
+            // 缓存目录在工作区之外，作为根目录里的一个额外文件夹显示，方便找回自动保存之外的临时文件。
+            if (CacheRoot != null && string.Equals(directory.FullName.TrimEnd(Path.DirectorySeparatorChar), Root, _comparison)
+                && Directory.Exists(CacheRoot))
+                entries = entries.Append(new DirectoryInfo(CacheRoot));
+            return entries
                 .Select(item => { cancellationToken.ThrowIfCancellationRequested(); return item; })
                 .Where(item => !item.Name.StartsWith(TemporaryPrefix, StringComparison.Ordinal))
                 .OrderBy(item => item is DirectoryInfo ? 0 : 1)
