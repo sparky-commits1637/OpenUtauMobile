@@ -811,7 +811,8 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         EditorMoreViewModel vm = new()
         {
             CanBatchEdit = PianoRollViewModel.EditingVoicePart != null,
-            CanExportPianoRollVideo = PianoRollViewModel.EditingVoicePart != null
+            // iOS 没有视频编码器，隐藏钢琴卷帘视频导出入口，钢琴卷帘本身保留。
+            CanExportPianoRollVideo = PianoRollViewModel.EditingVoicePart != null && !OperatingSystem.IsIOS()
         };
         EditorMoreAction action = await Dispatcher.UIThread.InvokeAsync(() =>
             PopupService.Show<EditorMoreAction>(new EditorMorePopup(), vm));

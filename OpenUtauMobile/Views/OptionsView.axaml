@@ -149,6 +149,7 @@
                             <Border Classes="Separator" />
 
                             <Button Classes="OptionEntry"
+                                    IsVisible="{Binding IsPluginManagerAvailable}"
                                     Command="{Binding OpenPluginManagerCommand}">
                                 <Border Padding="{x:Static components:OptionEntryTokens.TrailingInset}">
                                     <Grid ColumnDefinitions="44,*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceS}" MinHeight="{x:Static components:OptionEntryTokens.MinHeight}">

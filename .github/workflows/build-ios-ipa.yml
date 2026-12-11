@@ -1,0 +1,51 @@
+name: Build iOS IPA (experimental)
+
+# 仅手动触发：macOS 构建耗时长，且该产物是给 TrollStore 使用的未签名 IPA。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios-build:
+    name: Build unsigned iOS IPA
+    env:
+      AVALONIA_TELEMETRY_OPTOUT: "1"
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Install iOS workload
+        run: dotnet workload install ios
+
+      - name: Build unsigned app
+        run: |
+          dotnet build OpenUtauMobile.iOS/OpenUtauMobile.iOS.csproj -c Release -r ios-arm64 \
+            -p:EnableCodeSigning=false -p:CodesignRequireProvisioningProfile=false \
+            -p:Version=1.7.0 -p:SourceCommit="${GITHUB_SHA::7}" -p:ActionRunId="$GITHUB_RUN_ID"
+
+      - name: Package IPA
+        run: |
+          app=$(find OpenUtauMobile.iOS/bin -name '*.app' -type d | head -n1)
+          test -n "$app"
+          mkdir -p Payload
+          cp -R "$app" Payload/
+          zip -qry OpenUtauMobile-ios-unsigned.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenUtauMobile-ios-unsigned
+          path: OpenUtauMobile-ios-unsigned.ipa
+          retention-days: 30

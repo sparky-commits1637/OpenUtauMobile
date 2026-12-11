@@ -15,6 +15,8 @@ public class OptionsViewModel : NavigateViewModelBase
     public ReactiveCommand<Unit, Unit> OpenPluginManagerCommand { get; }
     /// <summary>iOS 与浏览器无法启动外部程序，不提供自定义重采样器入口。</summary>
     public bool IsResamplerManagerAvailable => !OperatingSystem.IsIOS() && !OperatingSystem.IsBrowser();
+    /// <summary>iOS 的预编译应用无法加载额外 DLL，不提供插件管理入口。</summary>
+    public bool IsPluginManagerAvailable => !OperatingSystem.IsIOS();
     public ReactiveCommand<Unit, Unit> OpenResamplerCatalogCommand { get; }
     /// <summary>仅在平台注册了沙箱传输能力时显示文件管理入口。</summary>
     public bool IsSandboxFileManagerAvailable => ServiceHub.SandboxFileTransferService != null;
