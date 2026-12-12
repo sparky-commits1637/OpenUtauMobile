@@ -50,8 +50,9 @@ jobs:
             pack=$(ls -d "$DOTNET_ROOT"/packs/Microsoft.iOS.Sdk.net10.0_* 2>/dev/null | sed 's/.*_//' | sort -V | tail -n1)
             echo "iOS pack version: $pack"
             [ -n "$pack" ] || continue
-            # iOS 包 26.x 要求的是同一代的最新 Xcode 26.x（例如包 26.5 要求 Xcode 26.6），所以取 runner 上最新的 26.x。
-            xc=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n1)
+            # iOS 包 26.x 要求的是同一代的最新 Xcode 26.x（例如包 26.5 要求 Xcode 26.6），所以使用 runner 默认的 Xcode.app。
+            # Xcode_26.6.0.app 缺少 MacOSX 平台 SDK（actool 找不到），默认的 Xcode.app 版本同为 26.6 且完整。
+            xc=/Applications/Xcode.app
             echo "Newest Xcode 26.x: $xc"
             if [[ "$pack" == 26.* && -n "$xc" ]]; then chosen="$set"; sudo xcode-select -s "$xc/Contents/Developer"; break; fi
             rm -rf "$DOTNET_ROOT"/packs/Microsoft.iOS.Sdk.net10.0_*
