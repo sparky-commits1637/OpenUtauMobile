@@ -78,8 +78,10 @@ jobs:
 
       - name: Build unsigned app
         run: |
+          # runner 上的 MacOSX.sdk 不完整，actool 无法编译资源目录；这是仅用于测试的构建，直接去掉资源目录（图标和启动图会缺失）。
+          rm -rf OpenUtauMobile.iOS/Resources/Assets.xcassets
           dotnet build OpenUtauMobile.iOS/OpenUtauMobile.iOS.csproj -c Release -r ios-arm64 \
-            -p:EnableCodeSigning=false -p:CodesignRequireProvisioningProfile=false \
+            -p:AppIcon= -p:EnableCodeSigning=false -p:CodesignRequireProvisioningProfile=false \
             -p:Version=1.7.0 -p:SourceCommit="${GITHUB_SHA::7}" -p:ActionRunId="$GITHUB_RUN_ID"
 
       - name: Package IPA
