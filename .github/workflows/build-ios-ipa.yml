@@ -36,25 +36,28 @@ jobs:
           if [ -n "$newest" ]; then sudo xcode-select -s "$newest/Contents/Developer"; fi
           xcodebuild -version
 
-      - name: Install iOS workload matching the runner's Xcode
+      - name: Install an iOS workload that matches an installed Xcode
         run: |
-          # 默认会装到要求 Xcode 27.2 的最新 iOS 工作负载，而 runner 最高只有 26.x。
-          # 逐个尝试工作负载集（新到旧），选出其 iOS 清单主次版本与 Xcode 相同的那一个。
-          xcode=$(xcodebuild -version | head -n1 | awk '{print $2}')
-          mm=$(echo "$xcode" | cut -d. -f1,2)
-          echo "Xcode $xcode (looking for iOS $mm)"
+          # 最新的 iOS 工作负载要求 Xcode 27.2，而 runner 最高只有 26.x。
+          # 从新到旧逐个工作负载集安装 iOS，读出包的 iOS 版本，若 runner 装有同版本 Xcode 就选它。
           dotnet workload search version --take 60 | tee sets-raw.txt
           sets=$(grep -oE '^[[:space:]]*[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?' sets-raw.txt | tr -d ' ')
+          ls -d /Applications/Xcode*.app
           chosen=""
           for set in $sets; do
-            dotnet workload update --version "$set" >/dev/null 2>&1 || continue
-            line=$(dotnet workload --info | grep -i "sdk.ios" | head -n1)
-            echo "$set -> $line"
-            if echo "$line" | grep -qE "[[:space:]]$mm\."; then chosen="$set"; break; fi
+            echo "=== workload set $set"
+            dotnet workload install ios --version "$set" 2>&1 | tail -n 5 || continue
+            pack=$(ls -d "$DOTNET_ROOT"/packs/Microsoft.iOS.Sdk.net10.0_* 2>/dev/null | sed 's/.*_//' | sort -V | tail -n1)
+            echo "iOS pack version: $pack"
+            [ -n "$pack" ] || continue
+            xc=$(ls -d /Applications/Xcode_"$pack"*.app 2>/dev/null | sort -V | tail -n1)
+            echo "Matching Xcode: $xc"
+            if [ -n "$xc" ]; then chosen="$set"; sudo xcode-select -s "$xc/Contents/Developer"; break; fi
+            rm -rf "$DOTNET_ROOT"/packs/Microsoft.iOS.Sdk.net10.0_*
           done
           echo "Chosen workload set: $chosen"
           test -n "$chosen"
-          dotnet workload install ios --version "$chosen"
+          xcodebuild -version
           dotnet workload list
 
       - name: Build unsigned app
