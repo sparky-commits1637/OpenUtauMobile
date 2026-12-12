@@ -29,6 +29,13 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Select newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          newest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -n1)
+          if [ -n "$newest" ]; then sudo xcode-select -s "$newest/Contents/Developer"; fi
+          xcodebuild -version
+
       - name: Install iOS workload
         run: dotnet workload install ios
 
