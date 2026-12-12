@@ -62,6 +62,20 @@ jobs:
           xcodebuild -version
           dotnet workload list
 
+      - name: Check the macOS SDK used by actool
+        run: |
+          dev=$(xcode-select -p)
+          echo "Developer dir: $dev"
+          ls "$dev/Platforms" || true
+          ls -l "$dev/Platforms/MacOSX.platform/Developer/SDKs" || true
+          xcodebuild -showsdks || true
+          if [ ! -e "$dev/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk" ]; then
+            echo "macOS SDK missing, trying to download the macOS platform"
+            sudo xcodebuild -runFirstLaunch || true
+            sudo xcodebuild -downloadPlatform macOS || true
+            ls -l "$dev/Platforms/MacOSX.platform/Developer/SDKs" || true
+          fi
+
       - name: Build unsigned app
         run: |
           dotnet build OpenUtauMobile.iOS/OpenUtauMobile.iOS.csproj -c Release -r ios-arm64 \
