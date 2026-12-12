@@ -52,7 +52,8 @@ jobs:
             [ -n "$pack" ] || continue
             # iOS 包 26.x 要求的是同一代的最新 Xcode 26.x（例如包 26.5 要求 Xcode 26.6），所以使用 runner 默认的 Xcode.app。
             # Xcode_26.6.0.app 缺少 MacOSX 平台 SDK（actool 找不到），默认的 Xcode.app 版本同为 26.6 且完整。
-            xc=/Applications/Xcode.app
+            xc=$(cd /Applications/Xcode.app && pwd -P)
+            echo "DEVELOPER_DIR=$xc/Contents/Developer" >> "$GITHUB_ENV"
             echo "Newest Xcode 26.x: $xc"
             if [[ "$pack" == 26.* && -n "$xc" ]]; then chosen="$set"; sudo xcode-select -s "$xc/Contents/Developer"; break; fi
             rm -rf "$DOTNET_ROOT"/packs/Microsoft.iOS.Sdk.net10.0_*
@@ -82,10 +83,8 @@ jobs:
 
       - name: Build unsigned app
         run: |
-          # runner 上的 MacOSX.sdk 不完整，actool 无法编译资源目录；这是仅用于测试的构建，直接去掉资源目录（图标和启动图会缺失）。
-          rm -rf OpenUtauMobile.iOS/Resources/Assets.xcassets
           dotnet build OpenUtauMobile.iOS/OpenUtauMobile.iOS.csproj -c Release -r ios-arm64 \
-            -p:AppIcon= -p:EnableCodeSigning=false -p:CodesignRequireProvisioningProfile=false \
+            -p:EnableCodeSigning=false -p:CodesignRequireProvisioningProfile=false \
             -p:Version=1.7.0 -p:SourceCommit="${GITHUB_SHA::7}" -p:ActionRunId="$GITHUB_RUN_ID"
 
       - name: Package IPA
