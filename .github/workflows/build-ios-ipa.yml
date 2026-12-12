@@ -36,8 +36,25 @@ jobs:
           if [ -n "$newest" ]; then sudo xcode-select -s "$newest/Contents/Developer"; fi
           xcodebuild -version
 
-      - name: Install iOS workload
-        run: dotnet workload install ios
+      - name: Install iOS workload matching the runner's Xcode
+        run: |
+          # 默认会装到要求 Xcode 27.2 的最新 iOS 工作负载，而 runner 最高只有 26.x，
+          # 因此按 Xcode 的主次版本，从 NuGet 选出同版本的 iOS 清单并回滚到它。
+          xcode=$(xcodebuild -version | head -n1 | awk '{print $2}')
+          mm=$(echo "$xcode" | cut -d. -f1,2)
+          sdk=$(dotnet --version)
+          band=$(echo "$sdk" | awk -F. '{printf "%s.%s.%d00", $1, $2, int($3/100)}')
+          echo "Xcode $xcode, SDK $sdk, band $band"
+          id=$(echo "microsoft.net.sdk.ios.manifest-$band")
+          versions=$(curl -fsSL "https://api.nuget.org/v3-flatcontainer/$id/index.json" | python3 -c "import json,sys; print('\n'.join(json.load(sys.stdin)['versions']))")
+          echo "$versions" | tail -n 15
+          pick=$(echo "$versions" | grep -E "^$mm\." | grep -v -- '-' | sort -V | tail -n1)
+          echo "Picked iOS manifest: $pick"
+          test -n "$pick"
+          echo "{\"microsoft.net.sdk.ios\":\"$pick/$band\"}" > rollback.json
+          cat rollback.json
+          dotnet workload install ios --from-rollback-file rollback.json
+          dotnet workload list
 
       - name: Build unsigned app
         run: |
