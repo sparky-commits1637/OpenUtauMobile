@@ -69,6 +69,10 @@ jobs:
           ls "$dev/Platforms" || true
           ls -l "$dev/Platforms/MacOSX.platform/Developer/SDKs" || true
           xcodebuild -showsdks || true
+          ls -la "$dev/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/" || true
+          xcrun -sdk macosx -find ibtool || true
+          xcrun -sdk macosx --show-sdk-path || true
+          xcodebuild -sdk "$dev/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk" -find ibtool || true
           if [ ! -e "$dev/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk" ]; then
             echo "macOS SDK missing, trying to download the macOS platform"
             sudo xcodebuild -runFirstLaunch || true
