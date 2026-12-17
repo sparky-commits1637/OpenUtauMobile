@@ -1,0 +1,4469 @@
+﻿name: song-maker tuned (ja) + backing
+comment: ""
+output_dir: Vocal
+cache_dir: UCache
+ustx_version: "0.10"
+bpm: 120
+beat_per_bar: 4
+beat_unit: 4
+expressions:
+  dyn:
+    name: dynamics (curve)
+    abbr: dyn
+    type: Curve
+    min: -240
+    max: 120
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  pitd:
+    name: pitch deviation (curve)
+    abbr: pitd
+    type: Curve
+    min: -1200
+    max: 1200
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  clr:
+    name: voice color
+    abbr: clr
+    type: Options
+    min: 0
+    max: -1
+    default_value: 0
+    is_flag: false
+    flag: ""
+    options: []
+    skip_output_if_default: false
+  eng:
+    name: resampler engine
+    abbr: eng
+    type: Options
+    min: 0
+    max: 1
+    default_value: 0
+    is_flag: false
+    flag: ""
+    options:
+    - ""
+    - worldline
+    skip_output_if_default: false
+  vel:
+    name: velocity
+    abbr: vel
+    type: Numerical
+    min: 0
+    max: 200
+    default_value: 100
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  vol:
+    name: volume
+    abbr: vol
+    type: Numerical
+    min: 0
+    max: 200
+    default_value: 100
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  atk:
+    name: attack
+    abbr: atk
+    type: Numerical
+    min: 0
+    max: 200
+    default_value: 100
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  dec:
+    name: decay
+    abbr: dec
+    type: Numerical
+    min: 0
+    max: 100
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  gen:
+    name: gender
+    abbr: gen
+    type: Curve
+    min: -100
+    max: 100
+    default_value: 0
+    is_flag: true
+    flag: g
+    skip_output_if_default: false
+  bre:
+    name: breathiness
+    abbr: bre
+    type: Curve
+    min: 0
+    max: 100
+    default_value: 0
+    is_flag: true
+    flag: B
+    skip_output_if_default: false
+  lpf:
+    name: lowpass
+    abbr: lpf
+    type: Curve
+    min: 0
+    max: 100
+    default_value: 0
+    is_flag: true
+    flag: H
+    skip_output_if_default: false
+  mod:
+    name: modulation
+    abbr: mod
+    type: Curve
+    min: 0
+    max: 100
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  genc:
+    name: gender (curve)
+    abbr: genc
+    type: Curve
+    min: -100
+    max: 100
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  brec:
+    name: breathiness (curve)
+    abbr: brec
+    type: Curve
+    min: -100
+    max: 100
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  norm:
+    name: normalize
+    abbr: norm
+    type: Numerical
+    min: 0
+    max: 100
+    default_value: 86
+    is_flag: true
+    flag: P
+    skip_output_if_default: false
+  mod+:
+    name: modulation plus
+    abbr: mod+
+    type: Numerical
+    min: 0
+    max: 100
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  alt:
+    name: alternate
+    abbr: alt
+    type: Numerical
+    min: 0
+    max: 16
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  dir:
+    name: direct
+    abbr: dir
+    type: Options
+    min: 0
+    max: 1
+    default_value: 0
+    is_flag: false
+    options:
+    - off
+    - on
+    skip_output_if_default: false
+  shft:
+    name: tone shift
+    abbr: shft
+    type: Numerical
+    min: -36
+    max: 36
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  shfc:
+    name: tone shift (curve)
+    abbr: shfc
+    type: Curve
+    min: -1200
+    max: 1200
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  tenc:
+    name: tension (curve)
+    abbr: tenc
+    type: Curve
+    min: -100
+    max: 100
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  voic:
+    name: voicing (curve)
+    abbr: voic
+    type: Curve
+    min: 0
+    max: 100
+    default_value: 100
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  clry:
+    name: voice color y
+    abbr: clry
+    type: Options
+    min: 0
+    max: -1
+    default_value: 0
+    is_flag: false
+    options: []
+    skip_output_if_default: false
+  xsy:
+    name: cross synthesis (curve)
+    abbr: xsy
+    type: Curve
+    min: 0
+    max: 100
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  grwc:
+    name: growl (curve)
+    abbr: grwc
+    type: Curve
+    min: 0
+    max: 100
+    default_value: 0
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  rpit:
+    name: rendered pitch (masked curve)
+    abbr: rpit
+    type: MaskedCurve
+    min: 2400
+    max: 10800
+    default_value: 6000
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+  pito:
+    name: pitch override (masked curve)
+    abbr: pito
+    type: MaskedCurve
+    min: 2400
+    max: 10800
+    default_value: 6000
+    is_flag: false
+    flag: ""
+    skip_output_if_default: false
+exp_selectors:
+- dyn
+- pitd
+- clr
+- eng
+- vel
+- vol
+- atk
+- dec
+- gen
+- bre
+exp_primary: 0
+exp_secondary: 1
+key: 0
+time_signatures:
+- bar_position: 0
+  beat_per_bar: 4
+  beat_unit: 4
+tempos:
+- position: 0
+  bpm: 120
+tracks:
+- singer: Kirameku Hikaru
+  phonemizer: OpenUtau.Plugin.Builtin.JapaneseVCVPhonemizer
+  renderer_settings:
+    renderer: CLASSIC
+    resampler: hifisampler
+    wavtool: convergence
+  track_name: Lead
+  track_color: Blue
+  mute: false
+  solo: false
+  mix_fx:
+    enabled: true
+    eq_enabled: false
+    comp_enabled: true
+    reverb_enabled: true
+    eq_preset: warm
+    comp_preset: gentle
+    reverb_preset: vocal_plate
+    eq_low_db: 2
+    eq_mid_freq: 500
+    eq_mid_db: 0
+    eq_high_db: -1
+    comp_threshold_db: 0
+    comp_ratio: 10
+    comp_makeup_db: 2.5
+    reverb_size: 0.55
+    reverb_damp: 0.3
+    reverb_wet: 1
+    reverb_pre_delay_ms: 25
+  volume: 0
+  pan: 0
+  track_expressions: []
+  voice_color_names:
+  - ""
+voice_parts:
+- duration: 38400
+  name: Lead
+  comment: ""
+  track_no: 0
+  position: 0
+  notes:
+  - position: 0
+    duration: 480
+    tone: 69
+    lyric: き
+    pitch:
+      data:
+      - {x: -90, y: -35, shape: io}
+      - {x: 8.333333, y: 58.12469, shape: io}
+      - {x: 64.583336, y: -1.4199629, shape: io}
+      - {x: 310, y: -2, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: false
+    vibrato: {length: 45, period: 170, depth: 61, in: 30, out: 25, shift: 0, drift: 10, vol_link: 20}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 480
+    duration: 480
+    tone: 62
+    lyric: ら
+    pitch:
+      data:
+      - {x: -75, y: 70, shape: io}
+      - {x: 40, y: -7.4, shape: io}
+      - {x: 110, y: 1.8, shape: io}
+      - {x: 310, y: 2, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 155, depth: 67, in: 30, out: 25, shift: 0, drift: 0, vol_link: 20}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 960
+    duration: 240
+    tone: 65
+    lyric: め
+    pitch:
+      data:
+      - {x: -75, y: -30, shape: io}
+      - {x: 16.666666, y: -9.573697, shape: io}
+      - {x: 40.625, y: -17.358988, shape: io}
+      - {x: 127.083336, y: -1.8873022, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 1200
+    duration: 240
+    tone: 67
+    lyric: く
+    pitch:
+      data:
+      - {x: -20.833334, y: -20, shape: io}
+      - {x: 23.958334, y: 68.67861, shape: io}
+      - {x: 61.458332, y: -1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 1440
+    duration: 480
+    tone: 69
+    lyric: ね
+    pitch:
+      data:
+      - {x: -34.375, y: -20, shape: i}
+      - {x: 135.41667, y: 0.25988865, shape: io}
+      - {x: 310, y: -2, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 140, depth: 66, in: 30, out: 25, shift: 0, drift: 10, vol_link: 35}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 1920
+    duration: 480
+    tone: 62
+    lyric: む
+    pitch:
+      data:
+      - {x: -145.83333, y: 70, shape: io}
+      - {x: -36.458332, y: -33.531685, shape: io}
+      - {x: 40, y: -7.4, shape: io}
+      - {x: 110, y: 1.8, shape: io}
+      - {x: 310, y: -2, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 185, depth: 76, in: 30, out: 25, shift: 0, drift: 10, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 2400
+    duration: 240
+    tone: 65
+    lyric: る
+    pitch:
+      data:
+      - {x: -75, y: -30, shape: io}
+      - {x: 33.333332, y: -10.833482, shape: io}
+      - {x: 50, y: -17.422707, shape: io}
+      - {x: 121.875, y: -0.7850791, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 2640
+    duration: 240
+    tone: 67
+    lyric: よ
+    pitch:
+      data:
+      - {x: -21.875, y: -20, shape: io}
+      - {x: 10.416667, y: -6.7565336, shape: io}
+      - {x: 63.541668, y: -1.5249023, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 2880
+    duration: 480
+    tone: 69
+    lyric: ほ
+    pitch:
+      data:
+      - {x: -7.2916665, y: -20, shape: i}
+      - {x: 189.58333, y: -0.73749757, shape: io}
+      - {x: 310, y: 2, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 185, depth: 77, in: 30, out: 25, shift: 0, drift: 10, vol_link: 35}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 3360
+    duration: 480
+    tone: 62
+    lyric: し
+    pitch:
+      data:
+      - {x: -202.08333, y: 70, shape: io}
+      - {x: -7.2916665, y: -47.19102, shape: io}
+      - {x: 110, y: 1.8, shape: io}
+      - {x: 310, y: -2, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 155, depth: 65, in: 30, out: 25, shift: 0, drift: 10, vol_link: 35}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 3840
+    duration: 240
+    tone: 65
+    lyric: ぞ
+    pitch:
+      data:
+      - {x: -75, y: -30, shape: io}
+      - {x: 23.958334, y: -11.463221, shape: io}
+      - {x: 48.958332, y: -17.380714, shape: io}
+      - {x: 145.83333, y: -2.412307, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 4080
+    duration: 240
+    tone: 67
+    lyric: ら
+    pitch:
+      data:
+      - {x: -40.625, y: -20, shape: io}
+      - {x: 34.375, y: -42.910484, shape: io}
+      - {x: 118.75, y: 5.81923, shape: io}
+      - {x: 159.375, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 4320
+    duration: 240
+    tone: 64
+    lyric: こ
+    pitch:
+      data:
+      - {x: -52.083332, y: 30, shape: io}
+      - {x: 20.833334, y: -32.737206, shape: io}
+      - {x: 100, y: 1.1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 4560
+    duration: 240
+    tone: 60
+    lyric: ぼ
+    pitch:
+      data:
+      - {x: -75, y: 40, shape: io}
+      - {x: 36.458332, y: -24.093082, shape: io}
+      - {x: 100, y: 1.3, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 4800
+    duration: 240
+    tone: 57
+    lyric: れ
+    pitch:
+      data:
+      - {x: -75, y: 30, shape: io}
+      - {x: 36.458332, y: -24.770529, shape: io}
+      - {x: 100, y: 1.1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 5040
+    duration: 240
+    tone: 55
+    lyric: て
+    pitch:
+      data:
+      - {x: -75, y: 20, shape: io}
+      - {x: 31.25, y: -24.687958, shape: io}
+      - {x: 100, y: 1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 5280
+    duration: 240
+    tone: 57
+    lyric: お
+    pitch:
+      data:
+      - {x: -43.75, y: -20, shape: io}
+      - {x: 97.916664, y: -3.8692107, shape: io}
+      - {x: 100, y: -1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 5520
+    duration: 240
+    tone: 60
+    lyric: ち
+    pitch:
+      data:
+      - {x: -58.333332, y: -30, shape: io}
+      - {x: 17.708334, y: -14.193082, shape: io}
+      - {x: 44.791668, y: -19.977875, shape: io}
+      - {x: 125, y: -1.4149209, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 5760
+    duration: 480
+    tone: 57
+    lyric: る
+    pitch:
+      data:
+      - {x: -75, y: 30, shape: io}
+      - {x: 25, y: -20.873304, shape: io}
+      - {x: 110, y: 1.1, shape: io}
+      - {x: 310, y: 3, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 155, depth: 71, in: 30, out: 25, shift: 0, drift: 0, vol_link: 20}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 6240
+    duration: 480
+    tone: 50
+    lyric: ひ
+    pitch:
+      data:
+      - {x: -75, y: 70, shape: io}
+      - {x: -62.5, y: 14.509478, shape: io}
+      - {x: -20.833334, y: 27.34342, shape: io}
+      - {x: 11.458333, y: -44.986267, shape: io}
+      - {x: 110, y: 1.8, shape: io}
+      - {x: 310, y: 2, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 155, depth: 78, in: 30, out: 25, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 6720
+    duration: 240
+    tone: 53
+    lyric: か
+    pitch:
+      data:
+      - {x: -75, y: -30, shape: io}
+      - {x: 100, y: -0.7419608, shape: io}
+      - {x: 100, y: -1.1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 6960
+    duration: 240
+    tone: 55
+    lyric: り
+    pitch:
+      data:
+      - {x: -75, y: -20, shape: io}
+      - {x: 100, y: -1.8744383, shape: io}
+      - {x: 100, y: -1, shape: io}
+      - {x: 245.83333, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 7200
+    duration: 480
+    tone: 57
+    lyric: の
+    pitch:
+      data:
+      - {x: -22.916666, y: -20, shape: io}
+      - {x: 23.958334, y: 30.948011, shape: io}
+      - {x: 67.708336, y: -0.2781439, shape: io}
+      - {x: 310, y: 3, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 170, depth: 74, in: 30, out: 25, shift: 0, drift: 10, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 7680
+    duration: 480
+    tone: 50
+    lyric: う
+    pitch:
+      data:
+      - {x: -182.29167, y: 70, shape: io}
+      - {x: -60.416668, y: -25.054585, shape: io}
+      - {x: -13.541667, y: -137.79704, shape: io}
+      - {x: -13.541667, y: -45.681984, shape: io}
+      - {x: 110, y: 1.8, shape: io}
+      - {x: 310, y: -2, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 170, depth: 61, in: 30, out: 25, shift: 0, drift: 10, vol_link: 35}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 8160
+    duration: 240
+    tone: 53
+    lyric: み
+    pitch:
+      data:
+      - {x: -75, y: -30, shape: io}
+      - {x: 29.166666, y: -13.66818, shape: io}
+      - {x: 63.541668, y: -21.343765, shape: io}
+      - {x: 133.33333, y: -0.99506056, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 8400
+    duration: 240
+    tone: 55
+    lyric: に
+    pitch:
+      data:
+      - {x: -75, y: -20, shape: io}
+      - {x: 33.333332, y: -43.765274, shape: io}
+      - {x: 100, y: -1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 8640
+    duration: 240
+    tone: 52
+    lyric: と
+    pitch:
+      data:
+      - {x: -75, y: 30, shape: io}
+      - {x: -26.041666, y: -13.944123, shape: io}
+      - {x: 100, y: 1.1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 8880
+    duration: 240
+    tone: 53
+    lyric: け
+    pitch:
+      data:
+      - {x: -75, y: -10, shape: io}
+      - {x: 100, y: -0.44979954, shape: io}
+      - {x: 100, y: -0.8, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 9120
+    duration: 240
+    tone: 52
+    lyric: て
+    pitch:
+      data:
+      - {x: -75, y: 10, shape: io}
+      - {x: 40, y: -3.2, shape: io}
+      - {x: 100, y: 0.8, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 9360
+    duration: 240
+    tone: 53
+    lyric: ゆ
+    pitch:
+      data:
+      - {x: -75, y: -10, shape: io}
+      - {x: 100, y: -0.68460536, shape: io}
+      - {x: 100, y: -0.8, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 9600
+    duration: 240
+    tone: 52
+    lyric: く
+    pitch:
+      data:
+      - {x: -75, y: 10, shape: io}
+      - {x: 4.1666665, y: -23.580818, shape: io}
+      - {x: 100, y: 0.8, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 9840
+    duration: 240
+    tone: 48
+    lyric: よ
+    pitch:
+      data:
+      - {x: -75, y: 40, shape: io}
+      - {x: 40, y: -5.3, shape: io}
+      - {x: 100, y: 1.3, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 10080
+    duration: 720
+    tone: 45
+    lyric: や
+    pitch:
+      data:
+      - {x: -94.791664, y: 30, shape: io}
+      - {x: -12.5, y: -43.46944, shape: io}
+      - {x: 51.041668, y: -15.594671, shape: io}
+      - {x: 83.333336, y: -22.261026, shape: io}
+      - {x: 185.41667, y: 14.486189, shape: io}
+      - {x: 243.75, y: -0.035530105, shape: io}
+      - {x: 621.875, y: -2.2104943, shape: io}
+      - {x: 757.2917, y: 82.52179, shape: io}
+      - {x: 803.125, y: 0, shape: o}
+      snap_first: true
+    vibrato: {length: 61, period: 155, depth: 100, in: 30, out: 25, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 11040
+    duration: 240
+    tone: 43
+    lyric: さ
+    pitch:
+      data:
+      - {x: -90, y: -28, shape: io}
+      - {x: 4.1666665, y: -9.371264, shape: io}
+      - {x: 48.958332, y: -20.527674, shape: io}
+      - {x: 125, y: -0.5800371, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: false
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 11280
+    duration: 240
+    tone: 40
+    lyric: し
+    pitch:
+      data:
+      - {x: -75, y: 30, shape: io}
+      - {x: 40, y: -4.6, shape: io}
+      - {x: 100, y: 1.1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 11520
+    duration: 480
+    tone: 45
+    lyric: く
+    pitch:
+      data:
+      - {x: -75, y: -50, shape: io}
+      - {x: 38.541668, y: -17.334917, shape: io}
+      - {x: 65.625, y: -31.914492, shape: io}
+      - {x: 151.04167, y: -3.337312, shape: io}
+      - {x: 310, y: -2, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 155, depth: 80, in: 30, out: 25, shift: 0, drift: 10, vol_link: 35}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 12000
+    duration: 480
+    tone: 48
+    lyric: か
+    pitch:
+      data:
+      - {x: -75, y: -30, shape: io}
+      - {x: 52.083332, y: -8.759108, shape: io}
+      - {x: 77.083336, y: -23.901325, shape: io}
+      - {x: 132.29167, y: -1.205042, shape: io}
+      - {x: 303.125, y: 0.21520902, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 185, depth: 63, in: 30, out: 25, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 12480
+    duration: 480
+    tone: 50
+    lyric: ぜ
+    pitch:
+      data:
+      - {x: -75, y: -20, shape: io}
+      - {x: 46.875, y: -12.164659, shape: io}
+      - {x: 67.708336, y: -18.22158, shape: io}
+      - {x: 162.5, y: -0.58013964, shape: io}
+      - {x: 310, y: 3, shape: io}
+      - {x: 413.54166, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 140, depth: 63, in: 30, out: 25, shift: 0, drift: 0, vol_link: 20}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 12960
+    duration: 480
+    tone: 50
+    lyric: と
+    pitch:
+      data:
+      - {x: -101.041664, y: 0, shape: io}
+      - {x: -31.25, y: -48.80045, shape: io}
+      - {x: 42.708332, y: -0.97480947, shape: io}
+      - {x: 310, y: 2, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 140, depth: 55, in: 30, out: 25, shift: 0, drift: 10, vol_link: 20}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 13440
+    duration: 480
+    tone: 52
+    lyric: ど
+    pitch:
+      data:
+      - {x: -75, y: -20, shape: i}
+      - {x: 167.70833, y: -1.9448652, shape: l}
+      - {x: 310, y: 3, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: false
+    vibrato: {length: 45, period: 155, depth: 71, in: 30, out: 25, shift: 0, drift: 10, vol_link: 20}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 13920
+    duration: 480
+    tone: 53
+    lyric: け
+    pitch:
+      data:
+      - {x: -71.875, y: -10, shape: io}
+      - {x: -4.1666665, y: -42.588615, shape: io}
+      - {x: 110, y: -1.2096102, shape: io}
+      - {x: 110, y: -0.8, shape: io}
+      - {x: 310, y: -2, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 155, depth: 63, in: 30, out: 25, shift: 0, drift: 10, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 14400
+    duration: 480
+    tone: 55
+    lyric: こ
+    pitch:
+      data:
+      - {x: -75, y: -20, shape: io}
+      - {x: 15.625, y: -9.065303, shape: io}
+      - {x: 66.666664, y: -15.02281, shape: io}
+      - {x: 178.125, y: -1.9705102, shape: io}
+      - {x: 310, y: 3, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 155, depth: 68, in: 30, out: 25, shift: 0, drift: 10, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 14880
+    duration: 480
+    tone: 57
+    lyric: の
+    pitch:
+      data:
+      - {x: -75, y: -20, shape: i}
+      - {x: 110, y: -0.61454964, shape: io}
+      - {x: 110, y: -1, shape: io}
+      - {x: 310, y: 3, shape: io}
+      - {x: 493.75, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 155, depth: 76, in: 30, out: 25, shift: 0, drift: 0, vol_link: 35}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 15360
+    duration: 480
+    tone: 60
+    lyric: こ
+    pitch:
+      data:
+      - {x: -21.875, y: -30, shape: io}
+      - {x: 28.125, y: 51.00528, shape: io}
+      - {x: 63.541668, y: -18.213129, shape: io}
+      - {x: 92.708336, y: -29.946014, shape: io}
+      - {x: 203.125, y: -29.486393, shape: io}
+      - {x: 282.29166, y: 3.477571, shape: io}
+      - {x: 351.04166, y: -2.8978958, shape: io}
+      - {x: 489.58334, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 185, depth: 68, in: 30, out: 25, shift: 0, drift: 10, vol_link: 20}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 15840
+    duration: 720
+    tone: 57
+    lyric: え
+    pitch:
+      data:
+      - {x: -75, y: 30, shape: io}
+      - {x: 6.25, y: -61.241035, shape: io}
+      - {x: 67.708336, y: -19.236095, shape: io}
+      - {x: 105.208336, y: -30.635159, shape: io}
+      - {x: 188.54167, y: -0.78983295, shape: io}
+      - {x: 465, y: 3, shape: io}
+      - {x: 646.875, y: 1.7775841, shape: io}
+      - {x: 729.1667, y: -57.219276, shape: io}
+      - {x: 798.9583, y: 0, shape: o}
+      snap_first: true
+    vibrato: {length: 61, period: 140, depth: 92, in: 30, out: 25, shift: 0, drift: 0, vol_link: 20}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 16800
+    duration: 480
+    tone: 55
+    lyric: は
+    pitch:
+      data:
+      - {x: -90, y: -35, shape: io}
+      - {x: 30.208334, y: -10.643463, shape: io}
+      - {x: 76.041664, y: -23.084553, shape: io}
+      - {x: 141.66667, y: -1.6299443, shape: io}
+      - {x: 310, y: 3, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: false
+    vibrato: {length: 45, period: 155, depth: 63, in: 30, out: 25, shift: 0, drift: 10, vol_link: 20}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 17280
+    duration: 480
+    tone: 57
+    lyric: る
+    pitch:
+      data:
+      - {x: -75, y: -20, shape: io}
+      - {x: 7.2916665, y: -74.84212, shape: io}
+      - {x: 54.166668, y: -21.308516, shape: io}
+      - {x: 85.416664, y: -39.10357, shape: io}
+      - {x: 182.29167, y: 0.33620825, shape: io}
+      - {x: 310, y: 2, shape: io}
+      - {x: 371.875, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 140, depth: 74, in: 30, out: 25, shift: 0, drift: 10, vol_link: 35}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 17760
+    duration: 480
+    tone: 50
+    lyric: か
+    pitch:
+      data:
+      - {x: -167.70833, y: 70, shape: io}
+      - {x: -41.666668, y: -54.295494, shape: io}
+      - {x: 97.916664, y: -3.9100204, shape: io}
+      - {x: 110, y: 1.8, shape: io}
+      - {x: 310, y: 3, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 155, depth: 75, in: 30, out: 25, shift: 0, drift: 10, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 18240
+    duration: 240
+    tone: 53
+    lyric: な
+    pitch:
+      data:
+      - {x: -75, y: -30, shape: io}
+      - {x: 45.833332, y: -11.055261, shape: io}
+      - {x: 76.041664, y: -18.023037, shape: io}
+      - {x: 159.375, y: 1.1047537, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 18480
+    duration: 240
+    tone: 55
+    lyric: そ
+    pitch:
+      data:
+      - {x: -23.958334, y: -20, shape: io}
+      - {x: 19.791666, y: 22.378162, shape: io}
+      - {x: 100, y: -1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 18720
+    duration: 720
+    tone: 52
+    lyric: ら
+    pitch:
+      data:
+      - {x: -140.625, y: 30, shape: io}
+      - {x: -97.916664, y: -178.23851, shape: io}
+      - {x: -63.541668, y: -99.51183, shape: io}
+      - {x: -25, y: -165.68333, shape: io}
+      - {x: -19.791666, y: -37.682117, shape: io}
+      - {x: -16.666666, y: -46.94964, shape: io}
+      - {x: 110, y: 1.1, shape: io}
+      - {x: 465, y: 2, shape: io}
+      - {x: 722, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 61, period: 185, depth: 82, in: 30, out: 25, shift: 0, drift: 0, vol_link: 20}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 19440
+    duration: 240
+    tone: 53
+    lyric: ど
+    pitch:
+      data:
+      - {x: -75, y: -10, shape: io}
+      - {x: -20.833334, y: -50.659573, shape: io}
+      - {x: 38.541668, y: -10.218616, shape: io}
+      - {x: 68.75, y: -18.615776, shape: io}
+      - {x: 146.875, y: -1.3249023, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 19680
+    duration: 240
+    tone: 52
+    lyric: こ
+    pitch:
+      data:
+      - {x: -75, y: 10, shape: io}
+      - {x: 17.708334, y: -15.496378, shape: io}
+      - {x: 100, y: 0.8, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 19920
+    duration: 240
+    tone: 48
+    lyric: ま
+    pitch:
+      data:
+      - {x: -75, y: 40, shape: io}
+      - {x: -3.125, y: -37.426853, shape: io}
+      - {x: 100, y: 1.3, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 20160
+    duration: 720
+    tone: 50
+    lyric: で
+    pitch:
+      data:
+      - {x: -16.666666, y: -20, shape: io}
+      - {x: 88.541664, y: -7.5200377, shape: io}
+      - {x: 128.125, y: -20.240385, shape: io}
+      - {x: 258.33334, y: 1.8348007, shape: io}
+      - {x: 700, y: 0.48022267, shape: io}
+      - {x: 770.8333, y: 95.22551, shape: io}
+      - {x: 784.375, y: 0, shape: o}
+      snap_first: true
+    vibrato: {length: 61, period: 155, depth: 84, in: 30, out: 25, shift: 0, drift: 0, vol_link: 35}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 21120
+    duration: 240
+    tone: 38
+    lyric: ま
+    pitch:
+      data:
+      - {x: -61.458332, y: -38.82548, shape: io}
+      - {x: 28.125, y: -8.976332, shape: io}
+      - {x: 52.083332, y: -24.666775, shape: io}
+      - {x: 142.70833, y: -2.364828, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: false
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 21360
+    duration: 240
+    tone: 40
+    lyric: ば
+    pitch:
+      data:
+      - {x: -75, y: -20, shape: io}
+      - {x: 166.66667, y: -0.19458677, shape: io}
+      - {x: 166.66667, y: -0.4637113, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 21600
+    duration: 240
+    tone: 41
+    lyric: ゆ
+    pitch:
+      data:
+      - {x: -75, y: -10, shape: io}
+      - {x: 145.83333, y: -1.1045682, shape: io}
+      - {x: 145.83333, y: -1.219963, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 21840
+    duration: 240
+    tone: 43
+    lyric: い
+    pitch:
+      data:
+      - {x: -75, y: -20, shape: io}
+      - {x: 153.125, y: 0.43546018, shape: io}
+      - {x: 165.625, y: -1.3149209, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 22080
+    duration: 240
+    tone: 45
+    lyric: あ
+    pitch:
+      data:
+      - {x: -75, y: -20, shape: io}
+      - {x: 142.70833, y: -0.61444706, shape: io}
+      - {x: 164.58333, y: -1.7348838, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 22320
+    duration: 240
+    tone: 48
+    lyric: さ
+    pitch:
+      data:
+      - {x: -75, y: -30, shape: io}
+      - {x: 148.95833, y: -1.3969347, shape: io}
+      - {x: 148.95833, y: -0.99506056, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 22560
+    duration: 240
+    tone: 52
+    lyric: ひ
+    pitch:
+      data:
+      - {x: -75, y: -40, shape: io}
+      - {x: 25, y: -15.399188, shape: io}
+      - {x: 65.625, y: -23.667776, shape: io}
+      - {x: 100, y: 0.4705296, shape: io}
+      - {x: 107.291664, y: 0.16987015, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 22800
+    duration: 240
+    tone: 53
+    lyric: へ
+    pitch:
+      data:
+      - {x: -75, y: -10, shape: io}
+      - {x: 15.625, y: -33.07396, shape: io}
+      - {x: 100, y: -0.8, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 23040
+    duration: 480
+    tone: 69
+    lyric: ひ
+    pitch:
+      data:
+      - {x: -75, y: -160, shape: io}
+      - {x: 25, y: -35.204014, shape: io}
+      - {x: 53.125, y: -54.688263, shape: io}
+      - {x: 140.625, y: 3.102775, shape: io}
+      - {x: 310, y: -2, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 185, depth: 72, in: 30, out: 25, shift: 0, drift: 0, vol_link: 35}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 23520
+    duration: 480
+    tone: 62
+    lyric: か
+    pitch:
+      data:
+      - {x: -75, y: 70, shape: io}
+      - {x: -13.541667, y: -60.944653, shape: io}
+      - {x: 30.208334, y: -22.2484, shape: io}
+      - {x: 71.875, y: -35.95399, shape: io}
+      - {x: 150, y: -2.7400923, shape: io}
+      - {x: 310, y: 2, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 140, depth: 75, in: 30, out: 25, shift: 0, drift: 10, vol_link: 35}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 24000
+    duration: 240
+    tone: 65
+    lyric: る
+    pitch:
+      data:
+      - {x: -75, y: -30, shape: io}
+      - {x: 16.666666, y: -16.516214, shape: io}
+      - {x: 56.25, y: -20.870743, shape: io}
+      - {x: 130.20833, y: -2.989833, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 24240
+    duration: 240
+    tone: 67
+    lyric: ほ
+    pitch:
+      data:
+      - {x: -75, y: -20, shape: io}
+      - {x: 15.625, y: -42.295406, shape: io}
+      - {x: 100, y: -1, shape: io}
+      - {x: 225, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 24480
+    duration: 480
+    tone: 69
+    lyric: し
+    pitch:
+      data:
+      - {x: -50, y: -20, shape: io}
+      - {x: 14.583333, y: -45.709373, shape: io}
+      - {x: 179.16667, y: 0.2679352, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 185, depth: 78, in: 30, out: 25, shift: 0, drift: 10, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 24960
+    duration: 480
+    tone: 62
+    lyric: ぞ
+    pitch:
+      data:
+      - {x: -75, y: 70, shape: io}
+      - {x: -17.708334, y: -53.070503, shape: io}
+      - {x: 132.29167, y: 1.0651162, shape: io}
+      - {x: 310, y: 3, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 155, depth: 67, in: 30, out: 25, shift: 0, drift: 0, vol_link: 35}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 25440
+    duration: 240
+    tone: 65
+    lyric: ら
+    pitch:
+      data:
+      - {x: -75, y: -30, shape: io}
+      - {x: 26.041666, y: -11.487123, shape: io}
+      - {x: 65.625, y: -20.13531, shape: io}
+      - {x: 126.041664, y: -2.464828, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 25680
+    duration: 240
+    tone: 67
+    lyric: ま
+    pitch:
+      data:
+      - {x: -75, y: -20, shape: io}
+      - {x: 33.333332, y: -8.5043955, shape: io}
+      - {x: 64.583336, y: -14.153014, shape: io}
+      - {x: 138.54167, y: -1.6298418, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 25920
+    duration: 480
+    tone: 69
+    lyric: た
+    pitch:
+      data:
+      - {x: -75, y: -20, shape: io}
+      - {x: 33.333332, y: -36.520966, shape: io}
+      - {x: 110, y: -1, shape: io}
+      - {x: 310, y: 3, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 170, depth: 75, in: 30, out: 25, shift: 0, drift: 0, vol_link: 20}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 26400
+    duration: 480
+    tone: 62
+    lyric: た
+    pitch:
+      data:
+      - {x: -197.91667, y: 70, shape: io}
+      - {x: -37.5, y: -55.19668, shape: io}
+      - {x: 35.416668, y: -12.163015, shape: io}
+      - {x: 81.25, y: -31.971992, shape: io}
+      - {x: 144.79167, y: -1.6646426, shape: io}
+      - {x: 375, y: -1.8846054, shape: io}
+      - {x: 459.375, y: -35.11309, shape: io}
+      - {x: 518.75, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 185, depth: 67, in: 30, out: 25, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 26880
+    duration: 240
+    tone: 65
+    lyric: く
+    pitch:
+      data:
+      - {x: 10.416667, y: -30, shape: io}
+      - {x: 100, y: -1.1219175, shape: io}
+      - {x: 100, y: -1.1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 27120
+    duration: 240
+    tone: 67
+    lyric: よ
+    pitch:
+      data:
+      - {x: -75, y: -20, shape: io}
+      - {x: 13.541667, y: -42.085423, shape: io}
+      - {x: 119.791664, y: 0.25988865, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 27360
+    duration: 240
+    tone: 64
+    lyric: こ
+    pitch:
+      data:
+      - {x: -28.125, y: 30, shape: io}
+      - {x: 19.791666, y: -38.854774, shape: io}
+      - {x: 100, y: 1.1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 27600
+    duration: 240
+    tone: 60
+    lyric: こ
+    pitch:
+      data:
+      - {x: -75, y: 40, shape: io}
+      - {x: -45.833332, y: 13.821236, shape: io}
+      - {x: 0, y: 28.716959, shape: io}
+      - {x: 83.333336, y: -3.5819917, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 27840
+    duration: 240
+    tone: 57
+    lyric: ろ
+    pitch:
+      data:
+      - {x: -48.958332, y: 30, shape: io}
+      - {x: -15.625, y: -42.81621, shape: io}
+      - {x: 100, y: 1.1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 28080
+    duration: 240
+    tone: 55
+    lyric: の
+    pitch:
+      data:
+      - {x: -75, y: 20, shape: io}
+      - {x: 6.25, y: -29.530355, shape: io}
+      - {x: 100, y: 1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 28320
+    duration: 240
+    tone: 57
+    lyric: と
+    pitch:
+      data:
+      - {x: -32.291668, y: -20, shape: io}
+      - {x: 35.416668, y: -46.704914, shape: io}
+      - {x: 78.125, y: -21.105734, shape: io}
+      - {x: 91.666664, y: -30.565516, shape: io}
+      - {x: 145.83333, y: -1.9205983, shape: io}
+      - {x: 157.29167, y: 0.4698701, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 28560
+    duration: 240
+    tone: 60
+    lyric: び
+    pitch:
+      data:
+      - {x: -75, y: -30, shape: i}
+      - {x: 98.958336, y: 3.3402133, shape: io}
+      - {x: 100, y: -1.1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 28800
+    duration: 480
+    tone: 57
+    lyric: ら
+    pitch:
+      data:
+      - {x: -75, y: 30, shape: io}
+      - {x: -5.2083335, y: -42.081226, shape: io}
+      - {x: 110, y: 1.1, shape: io}
+      - {x: 310, y: -2, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 185, depth: 68, in: 30, out: 25, shift: 0, drift: 10, vol_link: 35}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 29280
+    duration: 480
+    tone: 50
+    lyric: ひ
+    pitch:
+      data:
+      - {x: -196.875, y: 70, shape: io}
+      - {x: -33.333332, y: -113.229416, shape: io}
+      - {x: 110, y: 1.8, shape: io}
+      - {x: 307.29166, y: -1.8846054, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 140, depth: 62, in: 30, out: 25, shift: 0, drift: 10, vol_link: 35}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 29760
+    duration: 240
+    tone: 53
+    lyric: ら
+    pitch:
+      data:
+      - {x: -75, y: -30, shape: io}
+      - {x: 56.25, y: -9.8886175, shape: io}
+      - {x: 88.541664, y: -15.682177, shape: io}
+      - {x: 150, y: -0.7850791, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 30000
+    duration: 240
+    tone: 55
+    lyric: い
+    pitch:
+      data:
+      - {x: -75, y: -20, shape: io}
+      - {x: 42.708332, y: -44.395218, shape: io}
+      - {x: 100, y: -1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 30240
+    duration: 480
+    tone: 57
+    lyric: て
+    pitch:
+      data:
+      - {x: -75, y: -20, shape: io}
+      - {x: 42.708332, y: -7.175572, shape: io}
+      - {x: 85.416664, y: -16.554352, shape: io}
+      - {x: 169.79167, y: -2.679749, shape: io}
+      - {x: 310, y: 2, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 155, depth: 80, in: 30, out: 25, shift: 0, drift: 10, vol_link: 20}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 30720
+    duration: 480
+    tone: 50
+    lyric: ゆ
+    pitch:
+      data:
+      - {x: -109.375, y: 70, shape: io}
+      - {x: -58.333332, y: 29.378298, shape: io}
+      - {x: -7.2916665, y: 39.474953, shape: io}
+      - {x: 63.541668, y: -20.156244, shape: io}
+      - {x: 110, y: 1.8, shape: io}
+      - {x: 310, y: -2, shape: io}
+      - {x: 472, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 45, period: 155, depth: 59, in: 30, out: 25, shift: 0, drift: 0, vol_link: 35}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 31200
+    duration: 240
+    tone: 53
+    lyric: こ
+    pitch:
+      data:
+      - {x: -75, y: -30, shape: io}
+      - {x: 6.25, y: -59.60108, shape: io}
+      - {x: 58.333332, y: -22.145922, shape: io}
+      - {x: 90.625, y: -32.280174, shape: io}
+      - {x: 150, y: -1.4150234, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 31440
+    duration: 240
+    tone: 55
+    lyric: う
+    pitch:
+      data:
+      - {x: -25, y: -20, shape: io}
+      - {x: 17.708334, y: -40.825535, shape: io}
+      - {x: 80.208336, y: 1.4663332, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 31680
+    duration: 240
+    tone: 52
+    lyric: き
+    pitch:
+      data:
+      - {x: -75, y: 30, shape: io}
+      - {x: 3.125, y: -29.062582, shape: io}
+      - {x: 100, y: 1.1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 31920
+    duration: 240
+    tone: 53
+    lyric: み
+    pitch:
+      data:
+      - {x: -83.333336, y: -10, shape: io}
+      - {x: -2.0833333, y: -47.100346, shape: io}
+      - {x: 135.41667, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 32160
+    duration: 240
+    tone: 52
+    lyric: と
+    pitch:
+      data:
+      - {x: -75, y: 10, shape: io}
+      - {x: 100, y: -0.47024128, shape: io}
+      - {x: 100, y: 0.8, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 32400
+    duration: 240
+    tone: 53
+    lyric: ふ
+    pitch:
+      data:
+      - {x: -4.1666665, y: -36.142433, shape: io}
+      - {x: 56.25, y: -11.8135195, shape: io}
+      - {x: 89.583336, y: -21.294943, shape: io}
+      - {x: 137.5, y: -1.2198603, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: false
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 32640
+    duration: 240
+    tone: 52
+    lyric: た
+    pitch:
+      data:
+      - {x: -39.583332, y: 10, shape: io}
+      - {x: 30.208334, y: -34.574158, shape: io}
+      - {x: 98.958336, y: -0.050175853, shape: io}
+      - {x: 100, y: 0.8, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 32880
+    duration: 240
+    tone: 48
+    lyric: り
+    pitch:
+      data:
+      - {x: -40.625, y: 40, shape: io}
+      - {x: 28.125, y: -39.474148, shape: io}
+      - {x: 100, y: 1.3, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 33120
+    duration: 240
+    tone: 57
+    lyric: ひ
+    pitch:
+      data:
+      - {x: -75, y: -90, shape: io}
+      - {x: 28.125, y: -36.85778, shape: io}
+      - {x: 64.583336, y: -55.88351, shape: io}
+      - {x: 129.16667, y: -1.6750977, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 33360
+    duration: 240
+    tone: 60
+    lyric: か
+    pitch:
+      data:
+      - {x: -75, y: -30, shape: io}
+      - {x: 29.166666, y: -8.184975, shape: io}
+      - {x: 57.291668, y: -20.174965, shape: io}
+      - {x: 100, y: -1.016978, shape: io}
+      - {x: 100, y: -1.1, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 33600
+    duration: 240
+    tone: 65
+    lyric: り
+    pitch:
+      data:
+      - {x: -75, y: -50, shape: io}
+      - {x: 64.583336, y: -15.9631, shape: io}
+      - {x: 82.291664, y: -29.558128, shape: io}
+      - {x: 148.95833, y: 1.1704268, shape: io}
+      - {x: 148.95833, y: -0.5551348, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 33840
+    duration: 240
+    tone: 72
+    lyric: に
+    pitch:
+      data:
+      - {x: -75, y: -70, shape: io}
+      - {x: 19.791666, y: -22.626936, shape: io}
+      - {x: 64.583336, y: -41.283466, shape: io}
+      - {x: 133.33333, y: 0.2471909, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 34080
+    duration: 240
+    tone: 77
+    lyric: な
+    pitch:
+      data:
+      - {x: -75, y: -50, shape: io}
+      - {x: 1.0416666, y: -108.123535, shape: io}
+      - {x: 46.875, y: -43.54509, shape: io}
+      - {x: 76.041664, y: -52.974564, shape: io}
+      - {x: 136.45833, y: -2.5499072, shape: io}
+      - {x: 222, y: 0, shape: io}
+      snap_first: true
+    vibrato: {length: 0, period: 175, depth: 25, in: 10, out: 10, shift: 0, drift: 0, vol_link: 0}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  - position: 34320
+    duration: 1200
+    tone: 79
+    lyric: れ
+    pitch:
+      data:
+      - {x: -75, y: -20, shape: io}
+      - {x: 19.791666, y: -79.18372, shape: io}
+      - {x: 67.708336, y: -24.545738, shape: io}
+      - {x: 118.75, y: -40.65038, shape: io}
+      - {x: 190.625, y: 11.703824, shape: io}
+      - {x: 233.33333, y: 3.39997, shape: io}
+      - {x: 688, y: 0, shape: io}
+      - {x: 775, y: -2, shape: io}
+      - {x: 1132.2916, y: -1.4878116, shape: io}
+      - {x: 1270.8334, y: 95.18455, shape: io}
+      - {x: 1286.4584, y: 0, shape: o}
+      snap_first: true
+    vibrato: {length: 90, period: 135, depth: 170, in: 35, out: 15, shift: 0, drift: 0, vol_link: 30}
+    tuning: 0
+    phoneme_expressions: []
+    phoneme_overrides: []
+  curves:
+  - xs:
+    - 0
+    - 1
+    - 2
+    - 144
+    - 407
+    - 480
+    - 624
+    - 887
+    - 960
+    - 1032
+    - 1163
+    - 1200
+    - 1272
+    - 1403
+    - 1440
+    - 1584
+    - 1847
+    - 1920
+    - 2064
+    - 2327
+    - 2400
+    - 2472
+    - 2603
+    - 2640
+    - 2712
+    - 2843
+    - 2880
+    - 3024
+    - 3287
+    - 3360
+    - 3504
+    - 3767
+    - 3840
+    - 3912
+    - 4043
+    - 4080
+    - 4152
+    - 4283
+    - 4320
+    - 4392
+    - 4523
+    - 4560
+    - 4632
+    - 4763
+    - 4800
+    - 4872
+    - 5003
+    - 5040
+    - 5112
+    - 5243
+    - 5280
+    - 5352
+    - 5483
+    - 5520
+    - 5592
+    - 5723
+    - 5760
+    - 5904
+    - 6167
+    - 6240
+    - 6384
+    - 6647
+    - 6720
+    - 6792
+    - 6923
+    - 6960
+    - 7032
+    - 7163
+    - 7200
+    - 7344
+    - 7607
+    - 7680
+    - 7824
+    - 8087
+    - 8160
+    - 8232
+    - 8363
+    - 8400
+    - 8472
+    - 8603
+    - 8640
+    - 8712
+    - 8843
+    - 8880
+    - 8952
+    - 9083
+    - 9120
+    - 9192
+    - 9323
+    - 9360
+    - 9432
+    - 9563
+    - 9600
+    - 9672
+    - 9803
+    - 9840
+    - 9912
+    - 10043
+    - 10080
+    - 10296
+    - 10792
+    - 10808
+    - 11020
+    - 11040
+    - 11112
+    - 11243
+    - 11280
+    - 11352
+    - 11483
+    - 11520
+    - 11664
+    - 11927
+    - 12000
+    - 12144
+    - 12407
+    - 12480
+    - 12624
+    - 12887
+    - 12960
+    - 13104
+    - 13367
+    - 13440
+    - 13584
+    - 13847
+    - 13920
+    - 14064
+    - 14327
+    - 14400
+    - 14544
+    - 14807
+    - 14880
+    - 15024
+    - 15287
+    - 15360
+    - 15504
+    - 15767
+    - 15840
+    - 16056
+    - 16552
+    - 16568
+    - 16780
+    - 16800
+    - 16944
+    - 17207
+    - 17280
+    - 17424
+    - 17687
+    - 17760
+    - 17904
+    - 18167
+    - 18240
+    - 18312
+    - 18443
+    - 18480
+    - 18552
+    - 18683
+    - 18720
+    - 18936
+    - 19331
+    - 19440
+    - 19512
+    - 19643
+    - 19680
+    - 19752
+    - 19883
+    - 19920
+    - 19992
+    - 20123
+    - 20160
+    - 20376
+    - 20872
+    - 20888
+    - 21100
+    - 21120
+    - 21192
+    - 21323
+    - 21360
+    - 21432
+    - 21563
+    - 21600
+    - 21672
+    - 21803
+    - 21840
+    - 21912
+    - 22043
+    - 22080
+    - 22152
+    - 22283
+    - 22320
+    - 22392
+    - 22523
+    - 22560
+    - 22632
+    - 22763
+    - 22800
+    - 22872
+    - 23003
+    - 23040
+    - 23184
+    - 23447
+    - 23520
+    - 23664
+    - 23927
+    - 24000
+    - 24072
+    - 24203
+    - 24240
+    - 24312
+    - 24443
+    - 24480
+    - 24624
+    - 24887
+    - 24960
+    - 25104
+    - 25367
+    - 25440
+    - 25512
+    - 25643
+    - 25680
+    - 25752
+    - 25883
+    - 25920
+    - 26064
+    - 26327
+    - 26400
+    - 26544
+    - 26807
+    - 26880
+    - 26952
+    - 27083
+    - 27120
+    - 27192
+    - 27323
+    - 27360
+    - 27432
+    - 27563
+    - 27600
+    - 27672
+    - 27803
+    - 27840
+    - 27912
+    - 28043
+    - 28080
+    - 28152
+    - 28283
+    - 28320
+    - 28392
+    - 28523
+    - 28560
+    - 28632
+    - 28763
+    - 28800
+    - 28944
+    - 29207
+    - 29280
+    - 29424
+    - 29687
+    - 29760
+    - 29832
+    - 29963
+    - 30000
+    - 30072
+    - 30203
+    - 30240
+    - 30384
+    - 30647
+    - 30720
+    - 30864
+    - 31127
+    - 31200
+    - 31272
+    - 31403
+    - 31440
+    - 31512
+    - 31643
+    - 31680
+    - 31752
+    - 31883
+    - 31920
+    - 31992
+    - 32123
+    - 32160
+    - 32232
+    - 32363
+    - 32400
+    - 32472
+    - 32603
+    - 32640
+    - 32712
+    - 32843
+    - 32880
+    - 32952
+    - 33083
+    - 33120
+    - 33192
+    - 33323
+    - 33360
+    - 33432
+    - 33563
+    - 33600
+    - 33672
+    - 33803
+    - 33840
+    - 33912
+    - 34043
+    - 34080
+    - 34152
+    - 34283
+    - 34320
+    - 34680
+    - 35512
+    - 35528
+    ys:
+    - 0
+    - 0
+    - 24
+    - 0
+    - -6
+    - 23
+    - 1
+    - -5
+    - 15
+    - 2
+    - -4
+    - 14
+    - 3
+    - -3
+    - 15
+    - 5
+    - -1
+    - 27
+    - 6
+    - 0
+    - 19
+    - 7
+    - 1
+    - 18
+    - 8
+    - 2
+    - 19
+    - 8
+    - 2
+    - 31
+    - 9
+    - 3
+    - 23
+    - 10
+    - 4
+    - 21
+    - 11
+    - 5
+    - 24
+    - 11
+    - 5
+    - 26
+    - 11
+    - 5
+    - 24
+    - 12
+    - 6
+    - 22
+    - 12
+    - 6
+    - 22
+    - 12
+    - 6
+    - 25
+    - 12
+    - 6
+    - 24
+    - 12
+    - 6
+    - 33
+    - 11
+    - 5
+    - 24
+    - 11
+    - 5
+    - 21
+    - 11
+    - 5
+    - 20
+    - 10
+    - 4
+    - 31
+    - 9
+    - 3
+    - 21
+    - 8
+    - 2
+    - 18
+    - 8
+    - 2
+    - 19
+    - 7
+    - 1
+    - 14
+    - 6
+    - 0
+    - 13
+    - 5
+    - -1
+    - 12
+    - 3
+    - -3
+    - 11
+    - 2
+    - -4
+    - 16
+    - 1
+    - -5
+    - 13
+    - 0
+    - -25
+    - 0
+    - 0
+    - 24
+    - 0
+    - -6
+    - 16
+    - 3
+    - -3
+    - 23
+    - 6
+    - 0
+    - 22
+    - 9
+    - 3
+    - 21
+    - 11
+    - 5
+    - 18
+    - 12
+    - 6
+    - 22
+    - 12
+    - 6
+    - 19
+    - 11
+    - 5
+    - 19
+    - 9
+    - 3
+    - 17
+    - 6
+    - 0
+    - 16
+    - 3
+    - -3
+    - 13
+    - 0
+    - -25
+    - 0
+    - 0
+    - 24
+    - 0
+    - -6
+    - 15
+    - 4
+    - -2
+    - 29
+    - 8
+    - 2
+    - 23
+    - 10
+    - 4
+    - 22
+    - 12
+    - 6
+    - 24
+    - 12
+    - 6
+    - 19
+    - 10
+    - 4
+    - 16
+    - 8
+    - 2
+    - 19
+    - 4
+    - -2
+    - 10
+    - 0
+    - -25
+    - 0
+    - 0
+    - 24
+    - 0
+    - -6
+    - 11
+    - 1
+    - -5
+    - 10
+    - 2
+    - -4
+    - 13
+    - 2
+    - -4
+    - 14
+    - 3
+    - -3
+    - 17
+    - 4
+    - -2
+    - 20
+    - 5
+    - -1
+    - 14
+    - 6
+    - 0
+    - 38
+    - 6
+    - 0
+    - 28
+    - 7
+    - 1
+    - 20
+    - 8
+    - 2
+    - 19
+    - 8
+    - 2
+    - 19
+    - 9
+    - 3
+    - 31
+    - 9
+    - 3
+    - 23
+    - 10
+    - 4
+    - 21
+    - 10
+    - 4
+    - 21
+    - 11
+    - 5
+    - 33
+    - 11
+    - 5
+    - 24
+    - 11
+    - 5
+    - 22
+    - 12
+    - 6
+    - 24
+    - 12
+    - 6
+    - 27
+    - 12
+    - 6
+    - 25
+    - 12
+    - 6
+    - 22
+    - 12
+    - 6
+    - 22
+    - 12
+    - 6
+    - 24
+    - 12
+    - 6
+    - 24
+    - 12
+    - 6
+    - 33
+    - 11
+    - 5
+    - 24
+    - 11
+    - 5
+    - 21
+    - 11
+    - 5
+    - 21
+    - 10
+    - 4
+    - 31
+    - 10
+    - 4
+    - 22
+    - 9
+    - 3
+    - 19
+    - 9
+    - 3
+    - 21
+    - 8
+    - 2
+    - 16
+    - 8
+    - 2
+    - 15
+    - 7
+    - 1
+    - 15
+    - 6
+    - 0
+    - 14
+    - 6
+    - 0
+    - 20
+    - 5
+    - -1
+    - 30
+    - 4
+    - -2
+    - 16
+    - 3
+    - -3
+    - 19
+    - 2
+    - -4
+    - 23
+    - 2
+    - -4
+    - 18
+    - 1
+    - -5
+    - 35
+    - 25
+    - 55
+    - 0
+    abbr: dyn
+  - xs:
+    - 0
+    - 1
+    - 10
+    - 40
+    - 95
+    - 125
+    - 165
+    - 220
+    - 250
+    - 290
+    - 320
+    - 350
+    - 380
+    - 410
+    - 490
+    - 520
+    - 550
+    - 590
+    - 620
+    - 675
+    - 730
+    - 760
+    - 800
+    - 855
+    - 910
+    - 970
+    - 1010
+    - 1050
+    - 1105
+    - 1145
+    - 1210
+    - 1265
+    - 1295
+    - 1350
+    - 1390
+    - 1450
+    - 1480
+    - 1520
+    - 1560
+    - 1600
+    - 1630
+    - 1685
+    - 1725
+    - 1780
+    - 1835
+    - 1865
+    - 1930
+    - 1985
+    - 2015
+    - 2070
+    - 2110
+    - 2165
+    - 2195
+    - 2235
+    - 2290
+    - 2330
+    - 2360
+    - 2410
+    - 2450
+    - 2490
+    - 2520
+    - 2560
+    - 2590
+    - 2650
+    - 2705
+    - 2745
+    - 2775
+    - 2805
+    - 2835
+    - 2890
+    - 2920
+    - 2975
+    - 3015
+    - 3045
+    - 3085
+    - 3140
+    - 3170
+    - 3225
+    - 3265
+    - 3305
+    - 3370
+    - 3410
+    - 3440
+    - 3470
+    - 3510
+    - 3540
+    - 3595
+    - 3625
+    - 3680
+    - 3735
+    - 3775
+    - 3805
+    - 3850
+    - 3880
+    - 3920
+    - 3960
+    - 3990
+    - 4030
+    - 4090
+    - 4120
+    - 4150
+    - 4205
+    - 4245
+    - 4330
+    - 4360
+    - 4390
+    - 4445
+    - 4500
+    - 4570
+    - 4625
+    - 4655
+    - 4685
+    - 4725
+    - 4810
+    - 4840
+    - 4895
+    - 4925
+    - 4965
+    - 4995
+    - 5050
+    - 5080
+    - 5120
+    - 5160
+    - 5190
+    - 5220
+    - 5290
+    - 5320
+    - 5375
+    - 5415
+    - 5470
+    - 5530
+    - 5570
+    - 5610
+    - 5650
+    - 5680
+    - 5720
+    - 5770
+    - 5825
+    - 5855
+    - 5885
+    - 5940
+    - 5995
+    - 6050
+    - 6105
+    - 6135
+    - 6165
+    - 6250
+    - 6305
+    - 6345
+    - 6375
+    - 6415
+    - 6455
+    - 6485
+    - 6525
+    - 6555
+    - 6610
+    - 6650
+    - 6730
+    - 6785
+    - 6840
+    - 6870
+    - 6900
+    - 6970
+    - 7000
+    - 7055
+    - 7110
+    - 7150
+    - 7210
+    - 7240
+    - 7280
+    - 7310
+    - 7350
+    - 7380
+    - 7420
+    - 7475
+    - 7505
+    - 7545
+    - 7600
+    - 7690
+    - 7745
+    - 7800
+    - 7840
+    - 7880
+    - 7920
+    - 7960
+    - 8015
+    - 8055
+    - 8085
+    - 8115
+    - 8170
+    - 8200
+    - 8230
+    - 8260
+    - 8300
+    - 8330
+    - 8360
+    - 8410
+    - 8450
+    - 8480
+    - 8520
+    - 8575
+    - 8605
+    - 8650
+    - 8690
+    - 8730
+    - 8785
+    - 8840
+    - 8890
+    - 8920
+    - 8960
+    - 8990
+    - 9030
+    - 9070
+    - 9130
+    - 9185
+    - 9240
+    - 9295
+    - 9325
+    - 9370
+    - 9410
+    - 9450
+    - 9505
+    - 9545
+    - 9610
+    - 9640
+    - 9670
+    - 9700
+    - 9755
+    - 9795
+    - 9850
+    - 9880
+    - 9920
+    - 9950
+    - 9990
+    - 10045
+    - 10090
+    - 10145
+    - 10185
+    - 10215
+    - 10245
+    - 10275
+    - 10330
+    - 10385
+    - 10415
+    - 10445
+    - 10500
+    - 10555
+    - 10610
+    - 10665
+    - 10695
+    - 10725
+    - 10765
+    - 10796
+    - 10808
+    - 11020
+    - 11050
+    - 11080
+    - 11135
+    - 11175
+    - 11205
+    - 11290
+    - 11345
+    - 11400
+    - 11455
+    - 11485
+    - 11530
+    - 11570
+    - 11600
+    - 11640
+    - 11695
+    - 11725
+    - 11765
+    - 11805
+    - 11835
+    - 11875
+    - 11915
+    - 12010
+    - 12040
+    - 12070
+    - 12110
+    - 12140
+    - 12195
+    - 12235
+    - 12275
+    - 12330
+    - 12360
+    - 12415
+    - 12490
+    - 12520
+    - 12575
+    - 12605
+    - 12660
+    - 12715
+    - 12745
+    - 12800
+    - 12855
+    - 12885
+    - 12915
+    - 12970
+    - 13000
+    - 13040
+    - 13095
+    - 13150
+    - 13190
+    - 13220
+    - 13250
+    - 13305
+    - 13360
+    - 13450
+    - 13490
+    - 13530
+    - 13585
+    - 13615
+    - 13655
+    - 13685
+    - 13740
+    - 13770
+    - 13800
+    - 13840
+    - 13930
+    - 13985
+    - 14015
+    - 14045
+    - 14085
+    - 14140
+    - 14195
+    - 14235
+    - 14275
+    - 14315
+    - 14410
+    - 14450
+    - 14490
+    - 14530
+    - 14560
+    - 14600
+    - 14640
+    - 14670
+    - 14725
+    - 14755
+    - 14795
+    - 14890
+    - 14930
+    - 14985
+    - 15015
+    - 15055
+    - 15085
+    - 15115
+    - 15170
+    - 15210
+    - 15265
+    - 15305
+    - 15370
+    - 15400
+    - 15430
+    - 15470
+    - 15500
+    - 15555
+    - 15610
+    - 15650
+    - 15680
+    - 15720
+    - 15760
+    - 15800
+    - 15850
+    - 15880
+    - 15935
+    - 15965
+    - 16005
+    - 16045
+    - 16085
+    - 16115
+    - 16170
+    - 16225
+    - 16255
+    - 16295
+    - 16350
+    - 16390
+    - 16445
+    - 16475
+    - 16515
+    - 16556
+    - 16568
+    - 16780
+    - 16810
+    - 16850
+    - 16890
+    - 16930
+    - 16985
+    - 17015
+    - 17070
+    - 17100
+    - 17155
+    - 17210
+    - 17290
+    - 17330
+    - 17360
+    - 17390
+    - 17420
+    - 17475
+    - 17515
+    - 17555
+    - 17610
+    - 17640
+    - 17680
+    - 17770
+    - 17810
+    - 17850
+    - 17890
+    - 17945
+    - 17975
+    - 18030
+    - 18060
+    - 18090
+    - 18130
+    - 18170
+    - 18200
+    - 18250
+    - 18305
+    - 18360
+    - 18390
+    - 18430
+    - 18490
+    - 18520
+    - 18550
+    - 18605
+    - 18660
+    - 18730
+    - 18760
+    - 18790
+    - 18845
+    - 18875
+    - 18930
+    - 18985
+    - 19015
+    - 19055
+    - 19095
+    - 19125
+    - 19155
+    - 19195
+    - 19235
+    - 19275
+    - 19330
+    - 19360
+    - 19450
+    - 19480
+    - 19510
+    - 19565
+    - 19595
+    - 19625
+    - 19690
+    - 19730
+    - 19785
+    - 19840
+    - 19880
+    - 19930
+    - 19970
+    - 20000
+    - 20040
+    - 20080
+    - 20110
+    - 20170
+    - 20210
+    - 20265
+    - 20320
+    - 20350
+    - 20390
+    - 20445
+    - 20485
+    - 20515
+    - 20570
+    - 20610
+    - 20665
+    - 20695
+    - 20735
+    - 20790
+    - 20820
+    - 20876
+    - 20888
+    - 21100
+    - 21130
+    - 21160
+    - 21190
+    - 21245
+    - 21285
+    - 21325
+    - 21370
+    - 21400
+    - 21430
+    - 21470
+    - 21525
+    - 21565
+    - 21610
+    - 21640
+    - 21695
+    - 21725
+    - 21780
+    - 21850
+    - 21890
+    - 21920
+    - 21950
+    - 21980
+    - 22010
+    - 22040
+    - 22090
+    - 22145
+    - 22200
+    - 22240
+    - 22280
+    - 22330
+    - 22370
+    - 22400
+    - 22430
+    - 22460
+    - 22515
+    - 22570
+    - 22610
+    - 22640
+    - 22670
+    - 22725
+    - 22810
+    - 22865
+    - 22905
+    - 22945
+    - 23000
+    - 23050
+    - 23090
+    - 23120
+    - 23150
+    - 23190
+    - 23220
+    - 23250
+    - 23290
+    - 23320
+    - 23360
+    - 23415
+    - 23445
+    - 23475
+    - 23530
+    - 23585
+    - 23625
+    - 23665
+    - 23705
+    - 23760
+    - 23790
+    - 23820
+    - 23850
+    - 23880
+    - 23935
+    - 24010
+    - 24050
+    - 24080
+    - 24135
+    - 24190
+    - 24250
+    - 24280
+    - 24310
+    - 24340
+    - 24380
+    - 24420
+    - 24490
+    - 24520
+    - 24550
+    - 24605
+    - 24645
+    - 24700
+    - 24730
+    - 24760
+    - 24800
+    - 24830
+    - 24860
+    - 24890
+    - 24920
+    - 24970
+    - 25000
+    - 25030
+    - 25060
+    - 25115
+    - 25145
+    - 25175
+    - 25230
+    - 25285
+    - 25340
+    - 25380
+    - 25450
+    - 25505
+    - 25545
+    - 25585
+    - 25625
+    - 25690
+    - 25745
+    - 25785
+    - 25815
+    - 25855
+    - 25930
+    - 25960
+    - 26015
+    - 26055
+    - 26085
+    - 26115
+    - 26170
+    - 26200
+    - 26255
+    - 26285
+    - 26325
+    - 26355
+    - 26410
+    - 26450
+    - 26480
+    - 26510
+    - 26550
+    - 26580
+    - 26610
+    - 26665
+    - 26720
+    - 26775
+    - 26815
+    - 26890
+    - 26920
+    - 26975
+    - 27015
+    - 27045
+    - 27075
+    - 27130
+    - 27185
+    - 27215
+    - 27270
+    - 27325
+    - 27370
+    - 27410
+    - 27450
+    - 27505
+    - 27545
+    - 27610
+    - 27640
+    - 27695
+    - 27735
+    - 27775
+    - 27805
+    - 27850
+    - 27880
+    - 27920
+    - 27960
+    - 28000
+    - 28090
+    - 28120
+    - 28150
+    - 28205
+    - 28235
+    - 28330
+    - 28385
+    - 28415
+    - 28470
+    - 28500
+    - 28570
+    - 28600
+    - 28630
+    - 28685
+    - 28715
+    - 28810
+    - 28850
+    - 28890
+    - 28930
+    - 28985
+    - 29040
+    - 29070
+    - 29110
+    - 29140
+    - 29180
+    - 29235
+    - 29290
+    - 29330
+    - 29370
+    - 29425
+    - 29480
+    - 29520
+    - 29560
+    - 29615
+    - 29655
+    - 29695
+    - 29770
+    - 29800
+    - 29830
+    - 29885
+    - 29925
+    - 29965
+    - 30010
+    - 30065
+    - 30095
+    - 30135
+    - 30175
+    - 30250
+    - 30280
+    - 30310
+    - 30340
+    - 30370
+    - 30410
+    - 30465
+    - 30520
+    - 30560
+    - 30615
+    - 30645
+    - 30730
+    - 30760
+    - 30790
+    - 30845
+    - 30885
+    - 30915
+    - 30970
+    - 31010
+    - 31040
+    - 31095
+    - 31150
+    - 31210
+    - 31240
+    - 31270
+    - 31300
+    - 31340
+    - 31370
+    - 31400
+    - 31450
+    - 31480
+    - 31510
+    - 31565
+    - 31620
+    - 31690
+    - 31720
+    - 31775
+    - 31830
+    - 31885
+    - 31930
+    - 31985
+    - 32015
+    - 32045
+    - 32075
+    - 32105
+    - 32170
+    - 32225
+    - 32280
+    - 32320
+    - 32410
+    - 32450
+    - 32480
+    - 32510
+    - 32550
+    - 32605
+    - 32650
+    - 32680
+    - 32720
+    - 32760
+    - 32800
+    - 32830
+    - 32890
+    - 32945
+    - 32975
+    - 33030
+    - 33085
+    - 33130
+    - 33160
+    - 33190
+    - 33230
+    - 33285
+    - 33315
+    - 33370
+    - 33425
+    - 33480
+    - 33510
+    - 33540
+    - 33610
+    - 33640
+    - 33670
+    - 33700
+    - 33730
+    - 33785
+    - 33850
+    - 33880
+    - 33935
+    - 33975
+    - 34015
+    - 34090
+    - 34130
+    - 34170
+    - 34225
+    - 34265
+    - 34330
+    - 34385
+    - 34425
+    - 34465
+    - 34505
+    - 34560
+    - 34615
+    - 34670
+    - 34725
+    - 34755
+    - 34785
+    - 34825
+    - 34855
+    - 34895
+    - 34935
+    - 34975
+    - 35030
+    - 35085
+    - 35125
+    - 35180
+    - 35220
+    - 35250
+    - 35290
+    - 35345
+    - 35385
+    - 35425
+    - 35480
+    - 35516
+    - 35528
+    ys:
+    - 0
+    - 0
+    - 6
+    - 14
+    - -21
+    - -16
+    - -21
+    - -5
+    - -18
+    - 16
+    - -2
+    - 18
+    - -14
+    - -21
+    - 14
+    - -3
+    - -13
+    - 16
+    - -14
+    - 5
+    - -8
+    - -6
+    - -16
+    - -19
+    - -21
+    - -2
+    - 9
+    - 10
+    - 10
+    - 2
+    - -4
+    - -1
+    - 2
+    - 12
+    - 10
+    - -19
+    - 26
+    - -10
+    - -11
+    - 16
+    - -19
+    - 6
+    - 10
+    - 24
+    - 21
+    - -18
+    - 22
+    - -19
+    - 5
+    - 19
+    - 13
+    - 10
+    - 21
+    - -10
+    - -14
+    - -21
+    - 3
+    - -1
+    - 7
+    - -9
+    - 10
+    - 1
+    - 9
+    - 1
+    - 8
+    - 6
+    - -6
+    - -4
+    - -2
+    - -3
+    - 24
+    - -8
+    - 3
+    - -11
+    - 11
+    - 6
+    - 26
+    - -21
+    - 14
+    - 14
+    - -16
+    - 14
+    - -6
+    - -5
+    - -10
+    - 8
+    - -21
+    - -26
+    - -11
+    - -16
+    - -24
+    - -5
+    - 6
+    - 0
+    - 6
+    - -7
+    - 12
+    - 11
+    - 2
+    - -6
+    - 4
+    - 0
+    - -5
+    - -12
+    - 6
+    - -12
+    - 2
+    - -9
+    - 0
+    - 6
+    - 5
+    - 13
+    - -2
+    - -3
+    - 7
+    - -2
+    - 12
+    - -12
+    - 1
+    - 0
+    - 5
+    - 5
+    - -9
+    - -8
+    - 11
+    - 4
+    - 11
+    - -13
+    - 5
+    - -9
+    - -7
+    - -3
+    - -4
+    - 4
+    - 7
+    - 7
+    - -18
+    - -10
+    - -13
+    - -11
+    - 21
+    - -11
+    - 22
+    - 10
+    - -13
+    - -26
+    - -16
+    - -13
+    - -6
+    - -24
+    - -5
+    - 26
+    - 6
+    - 16
+    - -21
+    - 10
+    - 16
+    - -6
+    - -6
+    - 13
+    - 10
+    - -13
+    - -4
+    - 11
+    - -7
+    - -10
+    - 11
+    - -21
+    - -6
+    - -22
+    - 26
+    - -24
+    - 19
+    - 26
+    - 26
+    - 2
+    - 26
+    - 22
+    - -2
+    - 0
+    - -6
+    - -13
+    - -14
+    - 19
+    - -19
+    - -2
+    - -19
+    - 5
+    - -11
+    - 6
+    - 0
+    - 10
+    - -8
+    - 12
+    - -2
+    - 9
+    - 7
+    - 8
+    - 5
+    - -9
+    - 6
+    - 4
+    - 10
+    - -12
+    - 4
+    - 2
+    - -10
+    - -2
+    - -9
+    - 1
+    - -4
+    - -6
+    - 0
+    - -6
+    - 13
+    - 12
+    - 3
+    - 1
+    - -4
+    - -10
+    - -12
+    - -9
+    - -9
+    - -2
+    - 0
+    - 10
+    - 4
+    - 8
+    - -6
+    - -1
+    - -5
+    - -10
+    - -3
+    - 2
+    - -2
+    - 19
+    - -8
+    - 10
+    - 0
+    - -26
+    - 26
+    - -6
+    - 22
+    - 19
+    - 18
+    - 24
+    - 14
+    - 5
+    - -5
+    - 8
+    - -13
+    - 10
+    - -30
+    - 0
+    - 0
+    - -6
+    - -10
+    - 0
+    - -5
+    - -9
+    - 6
+    - 2
+    - -1
+    - 2
+    - 10
+    - -10
+    - 19
+    - 0
+    - 8
+    - 6
+    - -22
+    - -5
+    - -8
+    - 8
+    - -18
+    - 2
+    - -6
+    - 26
+    - -18
+    - -18
+    - 14
+    - -22
+    - -24
+    - 5
+    - -3
+    - -11
+    - 13
+    - 24
+    - 3
+    - -11
+    - 26
+    - 18
+    - 26
+    - 26
+    - -24
+    - -3
+    - -24
+    - -13
+    - 11
+    - 13
+    - -21
+    - -24
+    - -2
+    - 0
+    - 21
+    - 26
+    - -18
+    - -19
+    - 22
+    - -19
+    - -2
+    - -5
+    - 21
+    - 13
+    - 22
+    - 3
+    - -6
+    - -11
+    - 0
+    - 5
+    - -13
+    - 22
+    - 24
+    - -16
+    - -5
+    - 24
+    - 3
+    - 21
+    - -14
+    - -6
+    - -18
+    - -24
+    - 21
+    - 26
+    - 2
+    - -5
+    - -19
+    - -18
+    - 0
+    - -13
+    - 26
+    - -14
+    - 11
+    - 24
+    - 14
+    - -10
+    - 24
+    - 19
+    - 5
+    - -11
+    - 10
+    - 6
+    - 8
+    - 6
+    - 14
+    - -6
+    - -26
+    - 3
+    - 11
+    - 14
+    - -19
+    - 18
+    - -21
+    - -16
+    - 3
+    - -11
+    - 2
+    - 26
+    - -6
+    - 18
+    - 14
+    - -5
+    - -18
+    - 16
+    - -13
+    - 3
+    - -21
+    - -13
+    - 22
+    - 8
+    - -30
+    - 0
+    - 0
+    - 5
+    - 0
+    - -2
+    - 22
+    - 14
+    - -10
+    - -10
+    - -5
+    - 24
+    - -3
+    - 8
+    - 18
+    - -6
+    - -18
+    - 8
+    - -18
+    - -2
+    - 0
+    - -6
+    - 16
+    - 16
+    - -5
+    - 2
+    - -21
+    - 2
+    - 11
+    - 26
+    - -5
+    - 2
+    - 13
+    - 19
+    - 5
+    - -13
+    - 9
+    - 11
+    - 12
+    - -10
+    - 10
+    - -1
+    - -2
+    - -6
+    - -8
+    - 10
+    - -22
+    - -13
+    - -22
+    - 5
+    - 0
+    - 18
+    - -14
+    - -19
+    - -6
+    - 0
+    - -26
+    - 5
+    - 2
+    - -2
+    - -2
+    - -2
+    - 16
+    - 2
+    - -12
+    - 12
+    - 8
+    - 0
+    - 9
+    - -2
+    - -11
+    - 4
+    - 8
+    - 7
+    - -13
+    - 13
+    - -2
+    - -3
+    - -3
+    - 10
+    - 0
+    - -16
+    - 24
+    - -8
+    - 24
+    - -21
+    - -11
+    - -21
+    - -24
+    - -11
+    - -21
+    - -21
+    - 14
+    - 6
+    - -14
+    - -10
+    - -30
+    - 0
+    - 0
+    - -3
+    - 10
+    - 2
+    - 6
+    - 4
+    - -5
+    - -13
+    - 1
+    - 5
+    - -7
+    - -2
+    - 5
+    - 9
+    - -10
+    - 11
+    - 6
+    - 10
+    - 3
+    - 11
+    - 8
+    - 7
+    - 6
+    - 10
+    - -10
+    - -3
+    - -10
+    - 4
+    - 1
+    - -11
+    - 3
+    - 2
+    - -10
+    - -2
+    - 11
+    - 10
+    - 0
+    - 12
+    - 12
+    - -13
+    - 2
+    - -6
+    - -1
+    - 3
+    - 6
+    - -9
+    - -6
+    - -10
+    - 16
+    - -22
+    - 6
+    - 18
+    - -19
+    - -18
+    - -16
+    - 24
+    - 19
+    - -3
+    - 16
+    - -2
+    - -14
+    - 3
+    - 2
+    - 0
+    - 0
+    - 19
+    - -8
+    - -2
+    - 3
+    - -6
+    - -10
+    - 0
+    - 13
+    - -2
+    - -8
+    - 10
+    - -8
+    - 11
+    - 10
+    - -11
+    - -2
+    - -21
+    - -6
+    - 11
+    - -8
+    - 0
+    - -26
+    - 10
+    - -22
+    - 8
+    - -22
+    - 0
+    - -5
+    - 6
+    - 11
+    - 5
+    - -5
+    - 24
+    - 22
+    - 16
+    - 14
+    - -11
+    - -18
+    - -10
+    - 2
+    - 2
+    - 2
+    - -10
+    - 5
+    - 8
+    - 6
+    - -3
+    - 7
+    - -13
+    - -5
+    - -14
+    - 14
+    - 11
+    - -10
+    - -26
+    - -11
+    - 14
+    - 11
+    - 26
+    - -11
+    - 3
+    - -10
+    - -16
+    - 24
+    - 5
+    - -22
+    - 6
+    - 13
+    - -10
+    - -3
+    - 14
+    - -6
+    - -8
+    - -2
+    - 7
+    - -5
+    - 5
+    - -6
+    - -3
+    - -11
+    - 3
+    - 6
+    - 10
+    - 2
+    - 8
+    - -1
+    - 6
+    - 6
+    - 13
+    - -4
+    - -13
+    - 12
+    - -1
+    - 10
+    - 11
+    - -8
+    - -6
+    - 9
+    - -9
+    - 13
+    - -11
+    - -6
+    - 3
+    - 13
+    - -10
+    - 6
+    - -6
+    - -10
+    - -7
+    - -6
+    - 2
+    - -2
+    - 5
+    - 0
+    - 3
+    - 2
+    - -11
+    - 26
+    - -5
+    - 0
+    - 26
+    - 6
+    - -22
+    - -8
+    - -10
+    - 2
+    - 6
+    - -10
+    - -14
+    - -21
+    - 11
+    - -16
+    - 14
+    - 11
+    - 13
+    - -11
+    - 4
+    - 10
+    - -4
+    - -10
+    - 0
+    - 3
+    - -13
+    - -11
+    - -6
+    - 9
+    - 13
+    - -21
+    - 24
+    - -22
+    - -21
+    - 10
+    - -16
+    - 10
+    - -3
+    - 5
+    - -13
+    - 11
+    - 22
+    - -13
+    - -2
+    - -11
+    - -16
+    - -11
+    - 2
+    - 0
+    - -21
+    - 10
+    - 19
+    - 12
+    - -5
+    - -11
+    - -12
+    - -4
+    - -5
+    - -8
+    - -3
+    - 8
+    - 13
+    - 8
+    - -4
+    - 2
+    - 2
+    - -10
+    - 11
+    - -13
+    - 9
+    - 10
+    - 10
+    - -2
+    - 0
+    - -11
+    - 4
+    - 0
+    - -10
+    - 9
+    - 0
+    - -2
+    - 13
+    - -5
+    - -1
+    - -3
+    - 3
+    - 6
+    - -1
+    - 11
+    - -13
+    - 9
+    - -2
+    - 2
+    - 7
+    - -10
+    - -5
+    - -11
+    - -7
+    - -5
+    - -6
+    - -12
+    - -11
+    - -11
+    - -10
+    - -11
+    - 6
+    - -10
+    - 6
+    - -1
+    - -2
+    - -11
+    - -9
+    - 2
+    - -8
+    - -8
+    - -2
+    - 3
+    - 9
+    - -12
+    - 0
+    - -10
+    - 6
+    - 13
+    - 3
+    - -24
+    - -24
+    - -16
+    - 22
+    - -21
+    - -5
+    - -18
+    - 3
+    - 18
+    - -6
+    - -21
+    - 10
+    - -16
+    - -8
+    - 10
+    - 0
+    - -10
+    - -5
+    - -3
+    - -10
+    - -18
+    - -16
+    - 6
+    - -16
+    - 14
+    - -18
+    - 40
+    - 0
+    abbr: pitd
+  - xs:
+    - 0
+    - 1
+    - 5
+    - 485
+    - 965
+    - 1205
+    - 1445
+    - 1925
+    - 2405
+    - 2645
+    - 2885
+    - 3365
+    - 3845
+    - 4085
+    - 4325
+    - 4565
+    - 4805
+    - 5045
+    - 5285
+    - 5525
+    - 5765
+    - 6245
+    - 6725
+    - 6965
+    - 7205
+    - 7685
+    - 8165
+    - 8405
+    - 8645
+    - 8885
+    - 9125
+    - 9365
+    - 9605
+    - 9845
+    - 10085
+    - 10584
+    - 10797
+    - 10808
+    - 11020
+    - 11045
+    - 11285
+    - 11525
+    - 12005
+    - 12485
+    - 12965
+    - 13445
+    - 13925
+    - 14405
+    - 14885
+    - 15365
+    - 15845
+    - 16344
+    - 16557
+    - 16568
+    - 16780
+    - 16805
+    - 17285
+    - 17765
+    - 18245
+    - 18485
+    - 18725
+    - 19445
+    - 19685
+    - 19925
+    - 20165
+    - 20664
+    - 20877
+    - 20888
+    - 21100
+    - 21125
+    - 21365
+    - 21605
+    - 21845
+    - 22085
+    - 22325
+    - 22565
+    - 22805
+    - 23045
+    - 23525
+    - 24005
+    - 24245
+    - 24485
+    - 24965
+    - 25445
+    - 25685
+    - 25925
+    - 26405
+    - 26885
+    - 27125
+    - 27365
+    - 27605
+    - 27845
+    - 28085
+    - 28325
+    - 28565
+    - 28805
+    - 29285
+    - 29765
+    - 30005
+    - 30245
+    - 30725
+    - 31205
+    - 31445
+    - 31685
+    - 31925
+    - 32165
+    - 32405
+    - 32645
+    - 32885
+    - 33125
+    - 33365
+    - 33605
+    - 33845
+    - 34085
+    - 34325
+    - 34920
+    - 35520
+    - 35528
+    ys:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 35
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 35
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 35
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 45
+    - 0
+    abbr: bre
+  masked_curves: []
+wave_parts: []

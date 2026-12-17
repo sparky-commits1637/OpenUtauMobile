@@ -22,6 +22,14 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
     public ReactiveCommand<Unit, Unit> OpenWebCommand { get; }
     /// <summary>检查当前声库的健康状况，并用普通人能读懂的文字显示报告。</summary>
     public ReactiveCommand<Unit, Unit> CheckVoicebankCommand { get; }
+    /// <summary>试听：用演示歌曲让当前歌手唱一遍；播放中再按一次停止。</summary>
+    public ReactiveCommand<Unit, Unit> AuditionCommand { get; }
+    /// <summary>正在播放试听。</summary>
+    [Reactive] public bool IsAuditionPlaying { get; private set; }
+    /// <summary>试听按钮上的文字，播放中显示“停止”。</summary>
+    public string AuditionButtonText => IsAuditionPlaying
+        ? LocalizedText.S("Audition.Stop", "Stop audition")
+        : LocalizedText.S("Audition.Start", "Audition this singer");
     public event Action<USinger>? SingerUninstalled;
 
     private USinger _singer;
@@ -74,6 +82,8 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
         IObservable<bool> canOpenWeb = this.WhenAnyValue(x => x.HasWeb);
         OpenWebCommand = ReactiveCommand.CreateFromTask(OnOpenWebAsync, canOpenWeb);
         CheckVoicebankCommand = ReactiveCommand.CreateFromTask(OnCheckVoicebankAsync);
+        AuditionCommand = ReactiveCommand.CreateFromTask(OnAuditionAsync);
+        this.WhenAnyValue(model => model.IsAuditionPlaying).Subscribe(_ => this.RaisePropertyChanged(nameof(AuditionButtonText)));
 
         IsFavorite = _singer.IsFavourite;
 
@@ -90,7 +100,8 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
         _favoriteSubscription.Dispose();
         AvatarBitmap?.Dispose();
         AvatarBitmap = null;
-        BackCommand.Dispose(); DeleteCommand.Dispose(); OpenWebCommand.Dispose(); CheckVoicebankCommand.Dispose();
+        BackCommand.Dispose(); DeleteCommand.Dispose(); OpenWebCommand.Dispose(); CheckVoicebankCommand.Dispose(); AuditionCommand.Dispose();
+        if (IsAuditionPlaying) Services.SingerAuditionService.Stop();
     }
 
     /// <summary>重新进入详情时换用刷新后的实例；已删除的歌手返回管理页。</summary>
@@ -149,6 +160,39 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
             SingerUninstalled?.Invoke(_singer);
             Navigator.NavigateBack(this);
         }
+    }
+
+    /// <summary>渲染并播放演示歌曲；已在播放时改为停止。</summary>
+    private async Task OnAuditionAsync()
+    {
+        if (IsAuditionPlaying)
+        {
+            Services.SingerAuditionService.Stop();
+            IsAuditionPlaying = false;
+            return;
+        }
+
+        string? path = null;
+        try
+        {
+            await LoadingPopupService.RunAsync(
+                LocalizedText.S("Audition.Rendering", "Singing the demo song…"), 0,
+                async (loading, ct) => path = await Services.SingerAuditionService.RenderAsync(_singer, ct));
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception exception)
+        {
+            Log.Error(exception, "歌手试听渲染失败");
+            ToastService.Enqueue(LocalizedText.S("Audition.Failed", "Audition failed: ") + exception.Message);
+            return;
+        }
+
+        if (path == null) return;
+        Services.SingerAuditionService.Play(path);
+        IsAuditionPlaying = true;
     }
 
     /// <summary>在后台检查声库，完成后用弹窗展示报告。</summary>
