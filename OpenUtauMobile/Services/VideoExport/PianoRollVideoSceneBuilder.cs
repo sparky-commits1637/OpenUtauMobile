@@ -39,20 +39,79 @@ public static class PianoRollVideoSceneBuilder
     /// <param name="coverWholeProject">为真时画面一直持续到工程最后一个分片结束，使网格覆盖比人声更长的背景音乐。</param>
     public static PianoRollVideoScene Build(UProject project, UVoicePart part, bool includePortrait,
         bool coverWholeProject = false)
+        => Build(project, [part], includePortrait, coverWholeProject);
+
+    /// <summary>
+    /// 把同一音轨上连续出现的分片找出来，并按“谁在唱”切成主唱段：
+    /// 以选中的分片所在段为起点，其它音轨与它同时发声的算和声；
+    /// 完全不重叠的段是下一位歌手，轮到它时画面换成它的钢琴卷帘和立绘。结果按时间排序。
+    /// </summary>
+    /// <param name="project">当前工程。</param>
+    /// <param name="selected">用户选中的分片，保证它所在的段一定是主唱段。</param>
+    public static List<List<UVoicePart>> FindLeadRuns(UProject project, UVoicePart selected)
+    {
+        // 已静音的音轨和没有音符的分片不参与画面。
+        List<UVoicePart> parts = [.. project.parts.OfType<UVoicePart>()
+            .Where(p => ReferenceEquals(p, selected) || (p.trackNo >= 0 && p.trackNo < project.tracks.Count
+                        && !project.tracks[p.trackNo].Muted && p.notes.Count > 0))
+            .OrderBy(p => p.position)];
+        List<(int Track, List<UVoicePart> Parts)> runs = [];
+        foreach (IGrouping<int, UVoicePart> group in parts.GroupBy(p => p.trackNo))
+        {
+            List<UVoicePart>? current = null;
+            foreach (UVoicePart part in group.OrderBy(p => p.position))
+            {
+                // 同一音轨上相邻（间隔不到两小节）的分片视为同一段，避免唱完一句就切走。
+                if (current != null && part.position - current[^1].End <= project.resolution * 8)
+                {
+                    current.Add(part);
+                    continue;
+                }
+
+                current = [part];
+                runs.Add((group.Key, current));
+            }
+        }
+
+        int Start((int Track, List<UVoicePart> Parts) run) => run.Parts[0].position;
+        int End((int Track, List<UVoicePart> Parts) run) => run.Parts.Max(p => p.End);
+        bool Overlaps((int Track, List<UVoicePart> Parts) a, (int Track, List<UVoicePart> Parts) b)
+            => Start(a) < End(b) && Start(b) < End(a);
+
+        List<(int Track, List<UVoicePart> Parts)> leads = [];
+        (int Track, List<UVoicePart> Parts) first = runs.First(run => run.Parts.Contains(selected));
+        leads.Add(first);
+        foreach ((int Track, List<UVoicePart> Parts) run in runs.OrderBy(Start))
+        {
+            if (ReferenceEquals(run.Parts, first.Parts)) continue;
+            if (!leads.Any(lead => Overlaps(lead, run))) leads.Add(run);
+        }
+
+        return [.. leads.OrderBy(Start).Select(lead => lead.Parts)];
+    }
+
+    /// <summary>用同一音轨上的若干分片建立一个主唱段的场景快照。</summary>
+    public static PianoRollVideoScene Build(UProject project, IReadOnlyList<UVoicePart> parts, bool includePortrait,
+        bool coverWholeProject = false)
     {
         TimeAxis axis = project.timeAxis;
+        UVoicePart part = parts[0];
+        int partEnd = parts.Max(p => p.End);
         UTrack track = project.tracks[part.trackNo];
         USinger? singer = track.Singer;
 
         double startMs = Math.Max(0, axis.TickPosToMsPos(part.position) - PaddingMs);
-        int endTick = coverWholeProject ? Math.Max(part.End, project.EndTick) : part.End;
+        int endTick = coverWholeProject ? Math.Max(partEnd, project.EndTick) : partEnd;
         double endMs = axis.TickPosToMsPos(endTick) + PaddingMs;
         double windowStart = startMs - ViewMarginMs;
         double windowEnd = endMs + ViewMarginMs;
 
-        VideoNoteSet notes = new(CollectNotes(axis, part, double.NegativeInfinity, double.PositiveInfinity));
-        List<VideoPitchSample> curve = BuildPitchCurve(project, [part]);
-        List<VideoHarmonyLayer> harmonies = BuildHarmonies(project, part, windowStart, windowEnd);
+        List<VideoNote> noteList = [];
+        foreach (UVoicePart p in parts) noteList.AddRange(CollectNotes(axis, p, double.NegativeInfinity, double.PositiveInfinity));
+        noteList.Sort((a, b) => a.StartMs.CompareTo(b.StartMs));
+        VideoNoteSet notes = new(noteList);
+        List<VideoPitchSample> curve = BuildPitchCurve(project, parts);
+        List<VideoHarmonyLayer> harmonies = BuildHarmonies(project, parts, windowStart, windowEnd);
         List<VideoGridLine> grid = BuildGridLines(project, startMs - ViewMarginMs, endMs + ViewMarginMs);
 
         byte[]? portrait = null;
@@ -113,17 +172,20 @@ public static class PianoRollVideoSceneBuilder
     /// 找出与主分片时间重叠、且未静音的其它音轨，把它们作为和声层。
     /// 离主音轨越近的音轨越优先，最多 <see cref="MaxHarmonyLayers"/> 条。
     /// </summary>
-    private static List<VideoHarmonyLayer> BuildHarmonies(UProject project, UVoicePart main, double windowStart,
+    private static List<VideoHarmonyLayer> BuildHarmonies(UProject project, IReadOnlyList<UVoicePart> mainParts, double windowStart,
         double windowEnd)
     {
+        UVoicePart main = mainParts[0];
+        int mainStart = mainParts.Min(p => p.position);
+        int mainEnd = mainParts.Max(p => p.End);
         TimeAxis axis = project.timeAxis;
         List<VideoHarmonyLayer> layers = [];
         IEnumerable<IGrouping<int, UVoicePart>> groups = project.parts
             .OfType<UVoicePart>()
-            .Where(p => !ReferenceEquals(p, main)
+            .Where(p => !mainParts.Contains(p)
                         && p.trackNo != main.trackNo
                         && p.trackNo >= 0 && p.trackNo < project.tracks.Count
-                        && p.position < main.End && p.End > main.position)
+                        && p.position < mainEnd && p.End > mainStart)
             .GroupBy(p => p.trackNo)
             .Where(g => !project.tracks[g.Key].Muted)
             .OrderBy(g => Math.Abs(g.Key - main.trackNo))

@@ -5,8 +5,10 @@ using System.Reactive;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenUtau.Core;
+using OpenUtau.Core.Util;
 using OpenUtauMobile.Helpers;
 using OpenUtauMobile.Services;
+using OpenUtauMobile.Services.Projects;
 using OpenUtauMobile.Storage;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
@@ -54,6 +56,8 @@ public sealed class BackupViewModel : NavigateViewModelBase
     [Reactive] public string PickedQuestion { get; private set; } = string.Empty;
     [Reactive] public string RestoreSecret { get; set; } = string.Empty;
     [Reactive] public bool RestoreWithAnswer { get; set; }
+    /// <summary>还原时是否一并还原设置（默认还原）。</summary>
+    [Reactive] public bool RestoreSettings { get; set; } = true;
 
     /// <summary>选了自定义问题时才显示输入框。</summary>
     public bool IsCustomQuestion => QuestionIndex == Questions.Count - 1;
@@ -96,6 +100,8 @@ public sealed class BackupViewModel : NavigateViewModelBase
         Status = LocalizedText.S("Backup.Working", "Creating backup…");
         try
         {
+            // 设置由后台合并写入磁盘，先等待落盘，确保备份里是最新设置。
+            await PreferencesWriter.Inst.SaveAsync();
             IProgress<string> progress = new Progress<string>(text => Progress = text);
             await BackupService.CreateAsync(PathManager.Inst.RootPath, output, options, progress, _cts.Token);
             Progress = string.Empty;
@@ -176,9 +182,10 @@ public sealed class BackupViewModel : NavigateViewModelBase
         {
             IProgress<string> progress = new Progress<string>(text => Progress = text);
             int count = await BackupService.RestoreAsync(_pickedPath, PathManager.Inst.RootPath,
-                RestoreSecret, RestoreWithAnswer, progress, _cts.Token);
+                RestoreSecret, RestoreWithAnswer, RestoreSettings, progress, _cts.Token);
+            if (RestoreSettings) Preferences.ReloadFromDisk();
             Status = string.Format(LocalizedText.S("Backup.Restored",
-                "Restored {0} files. Existing files were kept; restart the app to load restored voicebanks."), count);
+                "Restored {0} files. Existing files were kept; restart the app to load restored voicebanks and settings."), count);
             ClearPicked();
         }
         catch (BackupAuthException)

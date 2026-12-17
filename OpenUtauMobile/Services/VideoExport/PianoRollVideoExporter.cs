@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenUtau.Core;
@@ -36,8 +38,15 @@ public static class PianoRollVideoExporter
         try
         {
             progress?.Report(0.01);
-            PianoRollVideoScene scene = PianoRollVideoSceneBuilder.Build(project, part, options.ShowPortrait,
-                coverWholeProject: options.IncludeAudio);
+            // 多位歌手依次演唱时，每位歌手一个场景：上一位没有音符后，画面换成下一位的钢琴卷帘和立绘。
+            List<List<UVoicePart>> runs = PianoRollVideoSceneBuilder.FindLeadRuns(project, part);
+            List<PianoRollVideoScene> scenes = [];
+            for (int i = 0; i < runs.Count; i++)
+            {
+                // 背景音乐比人声长时，只有最后一个场景延伸到工程末尾。
+                scenes.Add(PianoRollVideoSceneBuilder.Build(project, runs[i], options.ShowPortrait,
+                    coverWholeProject: options.IncludeAudio && i == runs.Count - 1));
+            }
 
             if (options.IncludeAudio)
             {
@@ -58,13 +67,13 @@ public static class PianoRollVideoExporter
             progress?.Report(0.15);
             string? audio = wavPath;
             // 背景音乐等非人声内容可能比人声分片更长：有音频时，视频至少要和混音一样长，否则音频会被截断。
-            double endMs = scene.EndMs;
+            double endMs = scenes[^1].EndMs;
             if (audio != null)
             {
                 double mixMs = TryGetWavDurationMs(audio);
                 if (mixMs > endMs) endMs = mixMs;
             }
-            await Task.Run(() => RenderFrames(scene, options, encoder, outputPath, audio, endMs, progress, ct), ct);
+            await Task.Run(() => RenderFrames(scenes, options, encoder, outputPath, audio, endMs, progress, ct), ct);
             progress?.Report(1);
         }
         catch
@@ -80,32 +89,67 @@ public static class PianoRollVideoExporter
         }
     }
 
-    private static void RenderFrames(PianoRollVideoScene scene, PianoRollVideoOptions options,
+    /// <summary>相邻两位歌手切换时，画面淡出再淡入的半宽，毫秒。</summary>
+    private const double SwitchFadeMs = 300;
+
+    private static void RenderFrames(List<PianoRollVideoScene> scenes, PianoRollVideoOptions options,
         IPianoRollVideoEncoder encoder, string outputPath, string? wavPath, double endMs, IProgress<double>? progress, CancellationToken ct)
     {
-        using PianoRollVideoRenderer renderer = new(scene, options);
-        SKImageInfo info = new(renderer.Width, renderer.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
-        using SKSurface surface = SKSurface.Create(info);
-        double startMs = scene.StartMs;
-        int frameCount = Math.Max(1, (int)Math.Ceiling((endMs - startMs) / 1000.0 * options.Fps));
-        double dt = 1.0 / options.Fps;
-        // 视频实际时长；音频会被截到这个长度。
-        double durationMs = frameCount * 1000.0 / options.Fps;
+        // 切换点取上一位内容结束与下一位内容开始的中点（场景两端各有同样的片头片尾留白）。
+        double[] switchMs = new double[Math.Max(0, scenes.Count - 1)];
+        for (int i = 0; i < switchMs.Length; i++) switchMs[i] = (scenes[i].EndMs + scenes[i + 1].StartMs) / 2;
 
-        encoder.Start(outputPath, renderer.Width, renderer.Height, options.Fps, options.BitrateKbps, wavPath, startMs,
-            durationMs);
-        for (int frame = 0; frame < frameCount; frame++)
+        PianoRollVideoRenderer? renderer = null;
+        int rendererIndex = -1;
+        try
         {
-            ct.ThrowIfCancellationRequested();
-            double ms = startMs + frame * 1000.0 / options.Fps;
-            surface.Canvas.Clear(SKColors.Black);
-            renderer.Render(surface.Canvas, ms, dt);
-            using SKPixmap pixmap = surface.PeekPixels();
-            encoder.WriteFrame(pixmap.GetPixelSpan(), pixmap.RowBytes);
-            if (frame % 8 == 0) progress?.Report(0.15 + 0.83 * (frame + 1) / frameCount);
-        }
+            renderer = new PianoRollVideoRenderer(scenes[0], options);
+            rendererIndex = 0;
+            SKImageInfo info = new(renderer.Width, renderer.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
+            using SKSurface surface = SKSurface.Create(info);
+            double startMs = scenes[0].StartMs;
+            int frameCount = Math.Max(1, (int)Math.Ceiling((endMs - startMs) / 1000.0 * options.Fps));
+            double dt = 1.0 / options.Fps;
+            // 视频实际时长；音频会被截到这个长度。
+            double durationMs = frameCount * 1000.0 / options.Fps;
 
-        encoder.Finish();
+            encoder.Start(outputPath, renderer.Width, renderer.Height, options.Fps, options.BitrateKbps, wavPath, startMs,
+                durationMs);
+            for (int frame = 0; frame < frameCount; frame++)
+            {
+                ct.ThrowIfCancellationRequested();
+                double ms = startMs + frame * 1000.0 / options.Fps;
+                int sceneIndex = 0;
+                while (sceneIndex < switchMs.Length && ms >= switchMs[sceneIndex]) sceneIndex++;
+                if (sceneIndex != rendererIndex)
+                {
+                    renderer.Dispose();
+                    renderer = new PianoRollVideoRenderer(scenes[sceneIndex], options);
+                    rendererIndex = sceneIndex;
+                }
+
+                surface.Canvas.Clear(SKColors.Black);
+                renderer.Render(surface.Canvas, ms, dt);
+                // 临近切换点时叠一层黑色，让换歌手的过渡柔和一些。
+                double nearest = switchMs.Length == 0 ? double.PositiveInfinity : switchMs.Min(point => Math.Abs(ms - point));
+                if (nearest < SwitchFadeMs)
+                {
+                    byte alpha = (byte)(255 * (1 - nearest / SwitchFadeMs));
+                    using SKPaint fade = new() { Color = SKColors.Black.WithAlpha(alpha) };
+                    surface.Canvas.DrawRect(0, 0, renderer.Width, renderer.Height, fade);
+                }
+
+                using SKPixmap pixmap = surface.PeekPixels();
+                encoder.WriteFrame(pixmap.GetPixelSpan(), pixmap.RowBytes);
+                if (frame % 8 == 0) progress?.Report(0.15 + 0.83 * (frame + 1) / frameCount);
+            }
+
+            encoder.Finish();
+        }
+        finally
+        {
+            renderer?.Dispose();
+        }
     }
 
     /// <summary>读取 WAV 文件的时长（毫秒）；无法解析时返回 0。</summary>

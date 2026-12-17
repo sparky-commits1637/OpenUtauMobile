@@ -5,6 +5,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using OpenUtau.Classic;
+using OpenUtau.Core;
+using OpenUtau.Core.DiffSinger;
+using OpenUtau.Core.Util;
 using OpenUtau.Core.Ustx;
 using OpenUtauMobile.Helpers;
 using Serilog;
@@ -68,22 +71,33 @@ public static class VoicebankCheckService
     {
         string title = string.Format(LocalizedText.S("VoicebankCheck.Title", "Voicebank check: {0}"), singer.LocalizedName);
         string root = singer.Location;
-        if (singer.SingerType != USingerType.Classic || string.IsNullOrEmpty(root) || !Directory.Exists(root))
+        if (string.IsNullOrEmpty(root) || !Directory.Exists(root))
         {
             return new(title, LocalizedText.S("VoicebankCheck.Unsupported",
-                "This check only works for UTAU-style voicebanks stored in a folder."));
+                "This check only works for voicebanks stored in a folder."));
         }
 
         List<string> problems = [];
         List<string> tips = [];
         try
         {
-            VoicebankErrorChecker checker = new(root, singer.BasePath);
-            checker.Check();
-            AddGroups(checker.Errors, problems, root);
-            AddGroups(checker.Infos, tips, root);
-            AddCharacterPathProblems(singer, root, problems);
-            AddFileFindings(singer, root, tips);
+            if (singer.SingerType == USingerType.Classic)
+            {
+                VoicebankErrorChecker checker = new(root, singer.BasePath);
+                checker.Check();
+                AddGroups(checker.Errors, problems, root);
+                AddGroups(checker.Infos, tips, root);
+                AddCharacterPathProblems(singer, root, problems);
+                AddFileFindings(singer, root, tips);
+            }
+            else
+            {
+                // 非 UTAU 声库（DiffSinger 等）没有 oto.ini，检查模型文件、配置引用和垃圾文件。
+                if (singer.SingerType == USingerType.DiffSinger) AddDiffSingerProblems(singer, root, problems);
+                AddLoadErrors(singer, problems);
+                AddCharacterPathProblems(singer, root, problems);
+                AddGenericFileTips(root, tips);
+            }
         }
         catch (Exception exception)
         {
@@ -288,4 +302,150 @@ public static class VoicebankCheckService
         >= 1024 => $"{bytes / 1024.0:0.#} KB",
         _ => $"{bytes} B",
     };
+
+    /// <summary>检查 DiffSinger 配置里引用的模型、音素表、说话人和声码器是否都存在且不是空文件。</summary>
+    private static void AddDiffSingerProblems(USinger singer, string root, List<string> problems)
+    {
+        string configPath = Path.Combine(root, "dsconfig.yaml");
+        if (!File.Exists(configPath))
+        {
+            problems.Add(LocalizedText.S("VoicebankCheck.DsNoConfig",
+                "dsconfig.yaml is missing, so this DiffSinger voicebank cannot be loaded."));
+            return;
+        }
+        DsConfig config;
+        try
+        {
+            config = Yaml.DefaultDeserializer.Deserialize<DsConfig>(File.ReadAllText(configPath, System.Text.Encoding.UTF8));
+        }
+        catch (Exception exception)
+        {
+            problems.Add(string.Format(LocalizedText.S("VoicebankCheck.DsBadConfig",
+                "dsconfig.yaml cannot be read: {0}"), exception.Message));
+            return;
+        }
+        CheckDsConfig(config, root, "dsconfig.yaml", problems, isRoot: true);
+
+        // 音高与方差预测器各自带一份配置，放在子文件夹里。
+        foreach (string folder in new[] { "dspitch", "dsvariance", "dsdur" })
+        {
+            string subConfig = Path.Combine(root, folder, "dsconfig.yaml");
+            if (!File.Exists(subConfig)) continue;
+            try
+            {
+                DsConfig sub = Yaml.DefaultDeserializer.Deserialize<DsConfig>(File.ReadAllText(subConfig, System.Text.Encoding.UTF8));
+                CheckDsConfig(sub, Path.Combine(root, folder), folder + "/dsconfig.yaml", problems, isRoot: false);
+            }
+            catch (Exception exception)
+            {
+                problems.Add(string.Format(LocalizedText.S("VoicebankCheck.DsBadConfig",
+                    "dsconfig.yaml cannot be read: {0}"), folder + ": " + exception.Message));
+            }
+        }
+
+        // 声码器：声库自带，或是已安装的依赖；缺失时 OpenUtau 会退回通用声码器，所以只作为提示级问题。
+        bool bundled = File.Exists(Path.Combine(root, "dsvocoder", "vocoder.yaml"));
+        if (!bundled && !string.IsNullOrEmpty(config.vocoder) &&
+            !File.Exists(Path.Combine(PathManager.Inst.DependencyPath, config.vocoder, "vocoder.yaml")))
+        {
+            problems.Add(string.Format(LocalizedText.S("VoicebankCheck.DsVocoder",
+                "The voicebank asks for the vocoder \"{0}\", which is not installed. Install it in Dependency Management, or a universal vocoder is used instead."),
+                config.vocoder));
+        }
+        if (config.sample_rate is not (44100 or 48000 or 24000 or 22050 or 32000 or 16000))
+        {
+            problems.Add(string.Format(LocalizedText.S("VoicebankCheck.DsSampleRate",
+                "The sample rate in dsconfig.yaml ({0} Hz) is unusual and may not match the vocoder."), config.sample_rate));
+        }
+    }
+
+    private static void CheckDsConfig(DsConfig config, string folder, string label, List<string> problems, bool isRoot)
+    {
+        // 文件名为空表示该功能未启用，只检查已写出的引用。
+        void Require(string? relative, string what)
+        {
+            if (string.IsNullOrWhiteSpace(relative)) return;
+            string path = Path.Combine(folder, relative);
+            if (!File.Exists(path))
+            {
+                problems.Add(string.Format(LocalizedText.S("VoicebankCheck.DsMissing",
+                    "{0}: {1} \"{2}\" is listed but the file is not there."), label, what, relative));
+            }
+            else if (new FileInfo(path).Length == 0)
+            {
+                problems.Add(string.Format(LocalizedText.S("VoicebankCheck.DsEmpty",
+                    "{0}: {1} \"{2}\" is empty (0 bytes), likely a broken download or copy."), label, what, relative));
+            }
+        }
+
+        if (isRoot)
+        {
+            Require(config.phonemes, "the phoneme list");
+            if (config.use_lang_id)
+            {
+                if (string.IsNullOrWhiteSpace(config.languages))
+                    problems.Add(LocalizedText.S("VoicebankCheck.DsNoLanguages",
+                        "use_lang_id is on, but no languages file is listed."));
+                else Require(config.languages, "the language list");
+            }
+        }
+        Require(config.acoustic, "the acoustic model");
+        Require(config.dur, "the duration model");
+        Require(config.linguistic, "the linguistic model");
+        Require(config.pitch, "the pitch model");
+        Require(config.variance, "the variance model");
+        if (config.speakers != null)
+        {
+            foreach (string speaker in config.speakers) Require(speaker + ".emb", "the speaker embedding");
+        }
+    }
+
+    /// <summary>把声库加载时记下的错误原样告诉用户（DiffSinger、Enunu 等都会写入）。</summary>
+    private static void AddLoadErrors(USinger singer, List<string> problems)
+    {
+        try
+        {
+            singer.EnsureLoaded();
+            foreach (string error in (singer.Errors ?? []).Distinct().Take(10))
+            {
+                if (!string.IsNullOrWhiteSpace(error)) problems.Add(error);
+            }
+        }
+        catch (Exception exception)
+        {
+            problems.Add(string.Format(LocalizedText.S("VoicebankCheck.LoadFailed",
+                "The voicebank could not be opened ({0} error)."), exception.Message));
+        }
+    }
+
+    /// <summary>非 UTAU 声库只统计可以安全删除的垃圾文件和零字节文件。</summary>
+    private static void AddGenericFileTips(string root, List<string> tips)
+    {
+        EnumerationOptions options = new() { RecurseSubdirectories = true, IgnoreInaccessible = true };
+        int junkCount = 0;
+        long junkBytes = 0;
+        List<string> empty = [];
+        foreach (string file in Directory.EnumerateFiles(root, "*", options))
+        {
+            string name = Path.GetFileName(file).ToLowerInvariant();
+            long length = new FileInfo(file).Length;
+            if (JunkFileNames.Contains(name) || file.Contains("__MACOSX", StringComparison.Ordinal))
+            {
+                junkCount++;
+                junkBytes += length;
+            }
+            else if (length == 0) empty.Add(Path.GetRelativePath(root, file));
+        }
+        if (junkCount > 0)
+        {
+            tips.Add(string.Format(LocalizedText.S("VoicebankCheck.CacheFiles",
+                "{0} helper file(s) ({1}) were made automatically by other programs (pitch caches, thumbnails). They are safe to delete and are rebuilt if needed."),
+                junkCount, FormatSize(junkBytes)));
+        }
+        if (empty.Count > 0)
+        {
+            tips.Add(string.Format(LocalizedText.S("VoicebankCheck.EmptyFiles",
+                "{0} file(s) are empty (0 bytes). For example: {1}"), empty.Count, string.Join("; ", empty.Take(MaxExamples))));
+        }
+    }
 }

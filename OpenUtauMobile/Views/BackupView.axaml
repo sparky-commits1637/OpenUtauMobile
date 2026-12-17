@@ -73,6 +73,8 @@
                                                IsVisible="{Binding RestoreWithAnswer}" />
                                     <TextBox Text="{Binding RestoreSecret}" PasswordChar="●" PlaceholderText="Password or answer" />
                                 </StackPanel>
+                                <CheckBox IsChecked="{Binding RestoreSettings}"
+                                          Content="Also restore settings (your current settings are kept as prefs.json.before-restore)" />
                                 <Button Content="Restore" Command="{Binding RestoreCommand}" HorizontalAlignment="Stretch" />
                             </StackPanel>
                         </StackPanel>

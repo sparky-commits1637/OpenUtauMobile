@@ -962,7 +962,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             IReadOnlyList<TrackImportSource> sources = [];
             await LoadingPopupService.RunAsync(L.S("ImportTracks.Reading"), async _ =>
             {
-                sources = await Task.Run(() => TrackImportService.ReadFiles(files));
+                sources = await TrackImportService.ReadFilesAsync(files);
             });
             ImportTracksViewModel viewModel = new(project, sources);
             bool confirmed = await PopupService.Show<bool>(new ImportTracksPopup(), viewModel);

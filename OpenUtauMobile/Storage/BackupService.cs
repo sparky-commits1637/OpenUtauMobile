@@ -35,6 +35,8 @@ namespace OpenUtauMobile.Storage
         private const int Iterations = 200_000;
         private const string ManifestName = "manifest.json";
         private const string DataPrefix = "data/";
+        /// <summary>偏好设置文件名，位于工作区根目录。</summary>
+        public const string SettingsFileName = "prefs.json";
         private const string TemporaryPrefix = ".opum-transfer-";
 
         /// <summary>把工作区打包为 .oubf，可选加密。日志和备份文件本身不会被收入。</summary>
@@ -80,7 +82,7 @@ namespace OpenUtauMobile.Storage
         /// <paramref name="secret"/> 是密码或恢复答案，<paramref name="isAnswer"/> 指明是哪一种。返回写出的文件数。
         /// </summary>
         public static async Task<int> RestoreAsync(string backupPath, string destinationRoot, string? secret, bool isAnswer,
-            IProgress<string>? progress, CancellationToken cancellationToken)
+            bool restoreSettings, IProgress<string>? progress, CancellationToken cancellationToken)
         {
             string temp = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(backupPath))!, TemporaryPrefix + Guid.NewGuid().ToString("N") + ".zip");
             try
@@ -98,7 +100,7 @@ namespace OpenUtauMobile.Storage
                         await DecryptStreamAsync(input, zipOut, dataKey, cancellationToken);
                     }
                 }
-                return await Task.Run(() => ExtractZip(temp, destinationRoot, progress, cancellationToken), cancellationToken);
+                return await Task.Run(() => ExtractZip(temp, destinationRoot, restoreSettings, progress, cancellationToken), cancellationToken);
             }
             finally { TryDelete(temp); }
         }
@@ -172,7 +174,7 @@ namespace OpenUtauMobile.Storage
             }
         }
 
-        private static int ExtractZip(string zipPath, string destinationRoot, IProgress<string>? progress, CancellationToken token)
+        private static int ExtractZip(string zipPath, string destinationRoot, bool restoreSettings, IProgress<string>? progress, CancellationToken token)
         {
             string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(destinationRoot));
             string fallback = "Restored backup " + DateTime.Now.ToString("yyyyMMdd-HHmm");
@@ -193,6 +195,12 @@ namespace OpenUtauMobile.Storage
                 string destination = Path.GetFullPath(Path.Combine(root, relative));
                 if (!destination.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal))
                     throw new InvalidDataException("Backup contains an unsafe path: " + relative);
+                if (restoreSettings && string.Equals(relative, SettingsFileName, StringComparison.Ordinal) && File.Exists(destination))
+                {
+                    // 用户选择还原设置：先保留当前设置的副本，再用备份中的设置替换。
+                    File.Copy(destination, destination + ".before-restore", overwrite: true);
+                    File.Delete(destination);
+                }
                 if (File.Exists(destination) || Directory.Exists(destination))
                 {
                     destination = Path.GetFullPath(Path.Combine(root, fallback, relative));

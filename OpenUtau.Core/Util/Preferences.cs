@@ -109,6 +109,9 @@ namespace OpenUtau.Core.Util {
             Save();
         }
 
+        /// <summary>备份还原写入 prefs.json 后，从磁盘重新载入内存中的偏好设置。</summary>
+        public static void ReloadFromDisk() => Load();
+
         private static void Load() {
             if (!File.Exists(PathManager.Inst.PrefsFilePath)) {
                 Reset();
