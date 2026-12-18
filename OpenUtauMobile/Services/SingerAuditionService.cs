@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Text.RegularExpressions;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -31,45 +34,71 @@ public static class SingerAuditionService
     /// <summary>试听文件和临时工程所在的目录。</summary>
     private static string AuditionDirectory => Path.Combine(PathManager.Inst.CachePath, "audition");
 
-    /// <summary>渲染试听文件并返回路径；已有同一歌手的缓存时直接返回。需要在 UI 线程调用，渲染本身在后台进行。</summary>
+    /// <summary>某个歌手的试听缓存文件路径。</summary>
+    private static string CachePathOf(USinger singer)
+    {
+        string key = Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(singer.Id + "|" + singer.Location))).ToLowerInvariant()[..16];
+        return Path.Combine(AuditionDirectory, $"audition-{key}.wav");
+    }
+
+    /// <summary>该歌手的试听是否已经渲染并缓存。</summary>
+    public static bool IsPrepared(USinger singer)
+    {
+        string path = CachePathOf(singer);
+        return File.Exists(path) && new FileInfo(path).Length > 0;
+    }
+
+    /// <summary>
+    /// 渲染试听文件；已有同一歌手的缓存时直接返回。渲染前先逐个音符检查歌手能否唱出，
+    /// 唱不出的音符直接去掉，其余照常渲染；如果整首都没有能唱的音，就换成通用元音重试。
+    /// </summary>
     /// <param name="singer">要试听的歌手。</param>
     /// <param name="ct">取消令牌。</param>
-    public static async Task<string> RenderAsync(USinger singer, CancellationToken ct)
+    public static async Task<AuditionResult> RenderAsync(USinger singer, CancellationToken ct)
     {
         Directory.CreateDirectory(AuditionDirectory);
-        string key = Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(singer.Id + "|" + singer.Location))).ToLowerInvariant()[..16];
-        string finalPath = Path.Combine(AuditionDirectory, $"audition-{key}.wav");
-        if (File.Exists(finalPath) && new FileInfo(finalPath).Length > 0) return finalPath;
+        string finalPath = CachePathOf(singer);
+        if (IsPrepared(singer)) return new AuditionResult(finalPath, 0, 0, false);
 
-        string projectPath = Path.Combine(AuditionDirectory, $"audition-{key}.ustx");
+        string key = Path.GetFileNameWithoutExtension(finalPath);
+        string projectPath = Path.Combine(AuditionDirectory, key + ".ustx");
         string instrumentalPath = Path.Combine(AuditionDirectory, "audition-instrumental.wav");
-        string vocalPath = Path.Combine(AuditionDirectory, $"audition-{key}-vocal.wav");
-        CopyAsset(LeadAsset, projectPath, overwrite: true);
+        string vocalPath = Path.Combine(AuditionDirectory, key + "-vocal.wav");
         if (!File.Exists(instrumentalPath)) CopyAsset(InstrumentalAsset, instrumentalPath, overwrite: false);
 
         try
         {
-            ct.ThrowIfCancellationRequested();
-            UProject project = Formats.ReadProject([projectPath]) ?? throw new InvalidDataException("The demo project could not be read.");
-            UTrack track = project.tracks[0];
-            track.Singer = singer;
-            // 渲染器与重采样器按新歌手重新决定；音素器优先用声库自己声明的。
-            track.RendererSettings = new URenderSettings();
-            string? phonemizerName = singer.DefaultPhonemizer;
-            PhonemizerFactory? factory = string.IsNullOrWhiteSpace(phonemizerName) ? null : PhonemizerFactory.Get(phonemizerName);
-            if (factory != null) track.Phonemizer = factory.Create();
-            project.ValidateFull();
-
-            // 试听要逐音符精确渲染，不使用预览时的邻近复用。
-            using (OpenUtau.Classic.NoteRenderMemory.BeginExact())
+            AuditionResult? result = null;
+            // 第一轮：去掉唱不出的音符；渲染仍然失败时，第二轮整首换成通用元音。
+            for (int attempt = 0; attempt < 2 && result == null; attempt++)
             {
-                await PlaybackManager.Inst.RenderMixdown(project, vocalPath);
-            }
-            ct.ThrowIfCancellationRequested();
-            if (!File.Exists(vocalPath)) throw new IOException("The singer could not be rendered.");
+                ct.ThrowIfCancellationRequested();
+                CopyAsset(LeadAsset, projectPath, overwrite: true);
+                TryDelete(vocalPath);
+                try
+                {
+                    UProject project = Formats.ReadProject([projectPath]) ?? throw new InvalidDataException("The demo project could not be read.");
+                    (int total, int skipped, bool fallback) = await Task.Run(() => PrepareProject(project, singer, forceFallback: attempt == 1), ct);
 
-            await Task.Run(() => Mix(vocalPath, instrumentalPath, finalPath), ct);
-            return finalPath;
+                    // 试听要逐音符精确渲染，不使用预览时的邻近复用。
+                    using (OpenUtau.Classic.NoteRenderMemory.BeginExact())
+                    {
+                        await PlaybackManager.Inst.RenderMixdown(project, vocalPath);
+                    }
+                    ct.ThrowIfCancellationRequested();
+                    if (!File.Exists(vocalPath)) throw new IOException("The singer could not be rendered.");
+
+                    await Task.Run(() => Mix(vocalPath, instrumentalPath, finalPath), ct);
+                    result = new AuditionResult(finalPath, total, skipped, fallback);
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception exception)
+                {
+                    Log.Warning(exception, "试听渲染第 {Attempt} 轮失败：{Singer}", attempt + 1, singer.Id);
+                    if (attempt == 1) throw;
+                }
+            }
+            return result!;
         }
         catch
         {
@@ -81,6 +110,144 @@ public static class SingerAuditionService
             TryDelete(vocalPath);
             TryDelete(projectPath);
         }
+    }
+
+    /// <summary>通用元音，整首都没有歌手能唱的音时依次尝试。</summary>
+    private static readonly string[] FallbackLyrics = ["あ", "a", "la", "ah", "ba", "啊", "아"];
+
+    /// <summary>把演示工程配置成所选歌手，并去掉唱不出的音符；返回总音符数、去掉的数量、是否用了通用元音。</summary>
+    private static (int Total, int Skipped, bool UsedFallback) PrepareProject(UProject project, USinger singer, bool forceFallback)
+    {
+        UTrack track = project.tracks[0];
+        track.Singer = singer;
+        // 渲染器与重采样器按新歌手重新决定；音素器优先用声库自己声明的。
+        track.RendererSettings = new URenderSettings();
+        string? phonemizerName = singer.DefaultPhonemizer;
+        PhonemizerFactory? factory = string.IsNullOrWhiteSpace(phonemizerName) ? null : PhonemizerFactory.Get(phonemizerName);
+        if (factory != null) track.Phonemizer = factory.Create();
+
+        UVoicePart part = project.parts.OfType<UVoicePart>().First();
+        List<UNote> notes = [.. part.notes];
+        int total = notes.Count;
+        bool usedFallback = false;
+        HashSet<UNote> unsingable = forceFallback ? new HashSet<UNote>(notes) : FindUnsingable(project, track, singer, notes);
+
+        if (unsingable.Count >= total)
+        {
+            // 没有一个音符能唱：把歌词换成通用元音再试，保留原旋律。
+            foreach (string lyric in FallbackLyrics)
+            {
+                foreach (UNote note in notes) note.lyric = lyric;
+                HashSet<UNote> candidate = FindUnsingable(project, track, singer, notes);
+                if (candidate.Count < total)
+                {
+                    unsingable = candidate;
+                    usedFallback = true;
+                    break;
+                }
+            }
+            if (!usedFallback) throw new InvalidOperationException("This voicebank can't sing any of the demo song's sounds.");
+        }
+
+        foreach (UNote note in unsingable) part.notes.Remove(note);
+        project.ValidateFull();
+        return (total, unsingable.Count, usedFallback);
+    }
+
+    private static readonly Regex HintPattern = new(@"\[(.*?)\]", RegexOptions.Compiled);
+
+    /// <summary>用歌手的音素器逐个音符试一遍，找出得不到可用音素的音符。</summary>
+    private static HashSet<UNote> FindUnsingable(UProject project, UTrack track, USinger singer, List<UNote> notes)
+    {
+        HashSet<UNote> bad = [];
+        Phonemizer phonemizer = track.Phonemizer;
+        Phonemizer.Note[][] groups = [.. notes.Select(note =>
+        {
+            string? hint = null;
+            string lyric = HintPattern.Replace(note.lyric, match => { hint = match.Groups[1].Value; return string.Empty; });
+            return new[]
+            {
+                new Phonemizer.Note
+                {
+                    lyric = lyric,
+                    phoneticHint = hint!,
+                    tone = note.tone,
+                    position = note.position,
+                    duration = note.duration,
+                    phonemeAttributes = [],
+                },
+            };
+        })];
+
+        try
+        {
+            phonemizer.SetSinger(singer);
+            phonemizer.SetTiming(project.timeAxis);
+            phonemizer.SetUp(groups, project, track);
+        }
+        catch (Exception exception)
+        {
+            Log.Warning(exception, "试听：音素器初始化失败 {Singer}", singer.Id);
+            return [.. notes];
+        }
+
+        try
+        {
+            for (int i = 0; i < groups.Length; i++)
+            {
+                Phonemizer.Note? prev = i > 0 ? groups[i - 1][0] : null;
+                Phonemizer.Note? next = i < groups.Length - 1 ? groups[i + 1][0] : null;
+                bool prevAdjacent = prev != null && prev.Value.position + prev.Value.duration >= groups[i][0].position;
+                bool nextAdjacent = next != null && groups[i][0].position + groups[i][0].duration >= next.Value.position;
+                try
+                {
+                    Phonemizer.Result result = phonemizer.Process(
+                        groups[i], prev, next,
+                        prevAdjacent ? prev : null, nextAdjacent ? next : null,
+                        prevAdjacent ? groups[i - 1] : []);
+                    if (!AllSingable(singer, result, notes[i].tone)) bad.Add(notes[i]);
+                }
+                catch (Exception exception)
+                {
+                    Log.Debug(exception, "试听：音符 {Lyric} 无法音素化", notes[i].lyric);
+                    bad.Add(notes[i]);
+                }
+            }
+        }
+        finally
+        {
+            try { phonemizer.CleanUp(); }
+            catch (Exception exception) { Log.Warning(exception, "试听：音素器清理失败"); }
+        }
+        return bad;
+    }
+
+    /// <summary>音素器给出了音素，且歌手确实有对应的声音。</summary>
+    private static bool AllSingable(USinger singer, Phonemizer.Result result, int tone)
+    {
+        if (result.phonemes == null || result.phonemes.Length == 0) return false;
+        foreach (Phonemizer.Phoneme phoneme in result.phonemes)
+        {
+            if (phoneme.error != null || string.IsNullOrEmpty(phoneme.phoneme)) return false;
+            if (singer.SingerType == USingerType.Classic)
+            {
+                if (!singer.TryGetMappedOto(phoneme.phoneme, tone, out _)) return false;
+            }
+            else if (singer.SingerType == USingerType.DiffSinger && !HasDiffSingerToken(singer, phoneme.phoneme))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// <summary>DiffSinger 歌手类型是内部类，通过反射调用它的音素词表查询。</summary>
+    private static bool HasDiffSingerToken(USinger singer, string phoneme)
+    {
+        MethodInfo? method = singer.GetType().GetMethod("PhonemeTokenize", BindingFlags.Public | BindingFlags.Instance);
+        if (method == null) return true;
+        try { method.Invoke(singer, [phoneme]); return true; }
+        catch (TargetInvocationException) { return false; }
     }
 
     /// <summary>播放试听文件，会先停掉当前的播放。</summary>
@@ -125,3 +292,10 @@ public static class SingerAuditionService
         catch (Exception exception) { Log.Warning(exception, "清理试听临时文件失败 {Path}", path); }
     }
 }
+
+/// <summary>试听渲染结果。</summary>
+/// <param name="Path">试听文件路径。</param>
+/// <param name="TotalNotes">演示歌曲的音符总数；命中缓存时为 0。</param>
+/// <param name="SkippedNotes">因歌手唱不出而去掉的音符数。</param>
+/// <param name="UsedFallback">是否整首换成了通用元音。</param>
+public sealed record AuditionResult(string Path, int TotalNotes, int SkippedNotes, bool UsedFallback);

@@ -172,12 +172,12 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
             return;
         }
 
-        string? path = null;
+        Services.AuditionResult? result = null;
         try
         {
             await LoadingPopupService.RunAsync(
                 LocalizedText.S("Audition.Rendering", "Singing the demo song…"), 0,
-                async (loading, ct) => path = await Services.SingerAuditionService.RenderAsync(_singer, ct));
+                async (loading, ct) => result = await Services.SingerAuditionService.RenderAsync(_singer, ct));
         }
         catch (OperationCanceledException)
         {
@@ -190,9 +190,13 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
             return;
         }
 
-        if (path == null) return;
-        Services.SingerAuditionService.Play(path);
+        if (result == null) return;
+        Services.SingerAuditionService.Play(result.Path);
         IsAuditionPlaying = true;
+        if (result.UsedFallback)
+            ToastService.Enqueue(LocalizedText.S("Audition.UsedFallback", "This voicebank can't sing the demo lyrics, so it sings a simple vowel instead."));
+        else if (result.SkippedNotes > 0)
+            ToastService.Enqueue(string.Format(LocalizedText.S("Audition.SkippedNotes", "{0} of {1} demo notes can't be sung by this voicebank and were skipped."), result.SkippedNotes, result.TotalNotes));
     }
 
     /// <summary>在后台检查声库，完成后用弹窗展示报告。</summary>

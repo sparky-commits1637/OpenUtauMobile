@@ -50,6 +50,7 @@ public static class UpdateCheckService
     public static async Task CheckOnStartupAsync()
     {
         await Task.Delay(TimeSpan.FromSeconds(3));
+        await AuditionWelcomeService.ShowIfNeededAsync();
         await ShowWhatsNewIfUpdatedAsync();
         await CheckAsync(manual: false);
     }

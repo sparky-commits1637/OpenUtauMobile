@@ -360,6 +360,12 @@ namespace OpenUtau.Core.Util {
             public bool DetachPianoRoll = true;
 
             #region OpenUtau Mobile 特定选项
+            /// <summary>歌手试听的欢迎提示是否已经展示过。</summary>
+            public bool AuditionWelcomeShown = false;
+
+            /// <summary>是否提前渲染歌手试听：开启后新装的声库会在进入歌手列表前先渲染好试听。</summary>
+            public bool AuditionPrepareEnabled = false;
+
             /// <summary>渲染线程数的一次性默认值是否已经应用过。</summary>
             public bool RenderThreadsDefaultApplied = false;
 

@@ -183,6 +183,7 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
                     Controls.IntroOverlay.RequestFinish(() =>
                     {
                         Navigator.CompleteStartup(new HomeViewModel(Navigator));
+                        Services.SingerAuditionPrepareService.Start();
                         // 启动后在后台检查一次更新，失败时静默。
                         _ = Services.UpdateCheckService.CheckOnStartupAsync();
                         PluginLoadErrorReporter.Instance.ShowPendingErrors();
