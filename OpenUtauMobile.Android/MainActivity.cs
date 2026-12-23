@@ -98,7 +98,18 @@ public class MainActivity : AvaloniaMainActivity
         AndroidGraphicsBackendProvider graphicsProvider = new();
         GraphicsBackendService graphicsService = new(graphicsProvider);
         ServiceHub.GraphicsBackendService = graphicsService;
+        // 系统字体缺少日文假名/汉字时，用内置的裁剪版 Noto Sans CJK 兜底。
         return builder.With(AndroidGraphicsBackendProvider.CreatePlatformOptions(graphicsService.StartupFallbackOrder))
+            .With(new FontManagerOptions
+            {
+                FontFallbacks =
+                [
+                    new FontFallback
+                    {
+                        FontFamily = new FontFamily("avares://OpenUtauMobile.Android/Assets/Fonts#Noto Sans CJK SC"),
+                    },
+                ],
+            })
             .UseReactiveUI(reactiveUIBuilder =>
             {
                 reactiveUIBuilder.WithExceptionHandler(Observer.Create<Exception>(HandleReactiveException));

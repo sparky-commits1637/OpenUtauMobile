@@ -36,6 +36,8 @@
     <!-- 静态资源 -->
     <ItemGroup>
         <AndroidResource Include="Resources\drawable\Icon.png"/>
+        <!-- 日文/中文界面的兜底字体（裁剪过的 Noto Sans CJK），系统字体缺字时避免显示成方块 -->
+        <AvaloniaResource Include="Assets\Fonts\*.otf"/>
     </ItemGroup>
     <!-- NuGet 包引用 -->
     <ItemGroup>
