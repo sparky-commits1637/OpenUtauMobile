@@ -85,7 +85,7 @@ jobs:
         run: |
           dotnet build OpenUtauMobile.iOS/OpenUtauMobile.iOS.csproj -c Release -r ios-arm64 \
             -p:EnableCodeSigning=false -p:CodesignRequireProvisioningProfile=false \
-            -p:Version=1.7.0 -p:SourceCommit="${GITHUB_SHA::7}" -p:ActionRunId="$GITHUB_RUN_ID"
+            -p:Version=1.7.1 -p:SourceCommit="${GITHUB_SHA::7}" -p:ActionRunId="$GITHUB_RUN_ID"
 
       - name: Package IPA
         run: |
