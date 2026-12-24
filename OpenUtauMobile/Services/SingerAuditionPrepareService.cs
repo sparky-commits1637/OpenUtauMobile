@@ -68,6 +68,10 @@ public static class SingerAuditionPrepareService
                         Attempted.Add(KeyOf(singer));
                         try { await SingerAuditionService.RenderAsync(singer, ct); }
                         catch (OperationCanceledException) { throw; }
+                        catch (AuditionLanguageNotSupportedException)
+                        {
+                            // 非日文声库暂时不支持试听，不算失败。
+                        }
                         catch (Exception exception)
                         {
                             failed++;

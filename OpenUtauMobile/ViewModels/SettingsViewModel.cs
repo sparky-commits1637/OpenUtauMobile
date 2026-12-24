@@ -419,6 +419,10 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
     [Reactive]
     public bool AndroidKeepScreenAwakeWhileEditing { get; set; }
 
+    /// <summary>是否提前渲染歌手试听（新装的声库会在进入歌手列表前先渲染好）。</summary>
+    [Reactive]
+    public bool AuditionPrepareEnabled { get; set; }
+
     public const double PitchPenNoteHitTickExtensionSliderMinimum =
         Preferences.SerializablePreferences.PitchPenNoteHitTickExtensionMinimum;
     public const double PitchPenNoteHitTickExtensionSliderMaximum =
@@ -1116,6 +1120,18 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
                 Preferences.Default.AndroidKeepScreenAwakeWhileEditing = enabled;
                 Preferences.Save();
                 ServiceHub.PlatformDisplayService?.Refresh();
+            })
+            .DisposeWith(_disposables);
+
+        AuditionPrepareEnabled = Preferences.Default.AuditionPrepareEnabled;
+        this.WhenAnyValue(x => x.AuditionPrepareEnabled)
+            .Skip(1)
+            .Subscribe(enabled =>
+            {
+                Preferences.Default.AuditionPrepareEnabled = enabled;
+                Preferences.Save();
+                // 刚开启时顺便把现有还没渲染的声库补上。
+                if (enabled) _ = SingerAuditionPrepareService.PrepareAllAsync();
             })
             .DisposeWith(_disposables);
 

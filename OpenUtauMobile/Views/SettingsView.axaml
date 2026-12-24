@@ -620,6 +620,26 @@
                                     </Grid>
                                 </Border>
 
+                                <!-- 歌手试听：提前渲染开关 -->
+                                <Border Classes="SettingCard">
+                                    <Grid ColumnDefinitions="*,Auto"
+                                          ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                        <StackPanel Grid.Column="0"
+                                                    Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="Prepare singer auditions in advance" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="Render each voicebank's demo once, including new voicebanks as you add them. Turn off to render only when you tap Audition."
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <ToggleSwitch Grid.Column="1"
+                                                      IsChecked="{Binding AuditionPrepareEnabled, Mode=TwoWay}"
+                                                      OffContent=""
+                                                      OnContent=""
+                                                      VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+
                                 <!-- 音高线编辑模式画布拖拽 -->
                                 <Border Classes="SettingCard">
                                     <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">

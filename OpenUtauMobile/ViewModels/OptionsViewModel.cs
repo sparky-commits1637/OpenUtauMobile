@@ -1,8 +1,5 @@
 ﻿using System;
 using System.Reactive;
-using System.Reactive.Linq;
-using OpenUtau.Core.Util;
-using ReactiveUI.Fody.Helpers;
 using OpenUtauMobile.Helpers;
 using OpenUtauMobile.Services;
 using OpenUtauMobile.Services.Dialogs;
@@ -12,8 +9,6 @@ namespace OpenUtauMobile.ViewModels;
 
 public class OptionsViewModel : NavigateViewModelBase
 {
-    /// <summary>是否提前渲染歌手试听。</summary>
-    [Reactive] public bool AuditionPrepareEnabled { get; set; }
     public ReactiveCommand<Unit, Unit> BackCommand { get; }
     public ReactiveCommand<Unit, Unit> OpenSettingsCommand { get; }
     public ReactiveCommand<Unit, Unit> OpenDependencyManagerCommand { get; }
@@ -34,14 +29,6 @@ public class OptionsViewModel : NavigateViewModelBase
 
     public OptionsViewModel(MainViewModel navigator) : base(navigator)
     {
-        AuditionPrepareEnabled = Preferences.Default.AuditionPrepareEnabled;
-        this.WhenAnyValue(model => model.AuditionPrepareEnabled).Skip(1).Subscribe(enabled =>
-        {
-            Preferences.Default.AuditionPrepareEnabled = enabled;
-            Preferences.Save();
-            // 刚开启时顺便把现有还没渲染的声库补上。
-            if (enabled) _ = SingerAuditionPrepareService.PrepareAllAsync();
-        });
         BackCommand = ReactiveCommand.Create(OnBack);
         OpenSettingsCommand = ReactiveCommand.Create(OnOpenSettings);
         OpenDependencyManagerCommand = ReactiveCommand.Create(OnOpenDependencyManager);

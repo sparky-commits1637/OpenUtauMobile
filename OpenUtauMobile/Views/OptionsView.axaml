@@ -231,23 +231,6 @@
                                 </Button>
                                 <Border Classes="Separator" />
                             </StackPanel>
-                            <!-- 歌手试听提前渲染开关 -->
-                            <StackPanel>
-                                <Border Padding="{x:Static components:OptionEntryTokens.TrailingInset}">
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceS}"
-                                          MinHeight="{x:Static components:OptionEntryTokens.MinHeight}">
-                                        <StackPanel VerticalAlignment="Center" Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                            <TextBlock Text="Prepare singer auditions in advance" FontSize="{x:Static semantic:TypographyTokens.BodyLSize}"
-                                                       FontWeight="SemiBold" TextWrapping="Wrap" />
-                                            <TextBlock Text="Render each voicebank's demo once, including new ones as you add them" FontSize="{x:Static semantic:TypographyTokens.LabelSSize}"
-                                                       Opacity="0.50" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding AuditionPrepareEnabled, Mode=TwoWay}"
-                                                      OffContent="" OnContent="" VerticalAlignment="Center" />
-                                    </Grid>
-                                </Border>
-                                <Border Classes="Separator" />
-                            </StackPanel>
                             <Button Classes="OptionEntry" Command="{Binding OpenHelpCommand}">
                                 <Border Padding="{x:Static components:OptionEntryTokens.TrailingInset}">
                                     <Grid ColumnDefinitions="44,*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceS}" MinHeight="{x:Static components:OptionEntryTokens.MinHeight}">

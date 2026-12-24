@@ -60,6 +60,9 @@ public static class SingerAuditionService
         string finalPath = CachePathOf(singer);
         if (IsPrepared(singer)) return new AuditionResult(finalPath, 0, 0, false);
 
+        // 先判断语言并选好音素器：不是日文的声库在这里就会得到“即将支持”的提示，不做任何渲染。
+        string phonemizerName = await Task.Run(() => SingerAuditionPlanner.ChoosePhonemizer(singer), ct);
+
         string key = Path.GetFileNameWithoutExtension(finalPath);
         string projectPath = Path.Combine(AuditionDirectory, key + ".ustx");
         string instrumentalPath = Path.Combine(AuditionDirectory, "audition-instrumental.wav");
@@ -78,7 +81,7 @@ public static class SingerAuditionService
                 try
                 {
                     UProject project = Formats.ReadProject([projectPath]) ?? throw new InvalidDataException("The demo project could not be read.");
-                    (int total, int skipped, bool fallback) = await Task.Run(() => PrepareProject(project, singer, forceFallback: attempt == 1), ct);
+                    (int total, int skipped, bool fallback) = await Task.Run(() => PrepareProject(project, singer, phonemizerName, forceFallback: attempt == 1), ct);
 
                     // 试听要逐音符精确渲染，不使用预览时的邻近复用。
                     using (OpenUtau.Classic.NoteRenderMemory.BeginExact())
@@ -116,14 +119,14 @@ public static class SingerAuditionService
     private static readonly string[] FallbackLyrics = ["あ", "a", "la", "ah", "ba", "啊", "아"];
 
     /// <summary>把演示工程配置成所选歌手，并去掉唱不出的音符；返回总音符数、去掉的数量、是否用了通用元音。</summary>
-    private static (int Total, int Skipped, bool UsedFallback) PrepareProject(UProject project, USinger singer, bool forceFallback)
+    private static (int Total, int Skipped, bool UsedFallback) PrepareProject(UProject project, USinger singer, string phonemizerName, bool forceFallback)
     {
         UTrack track = project.tracks[0];
         track.Singer = singer;
-        // 渲染器与重采样器按新歌手重新决定；音素器优先用声库自己声明的。
+        // 渲染器与重采样器按新歌手类型和用户的默认设置重新决定；音素器用前面选好的。
         track.RendererSettings = new URenderSettings();
-        string? phonemizerName = singer.DefaultPhonemizer;
-        PhonemizerFactory? factory = string.IsNullOrWhiteSpace(phonemizerName) ? null : PhonemizerFactory.Get(phonemizerName);
+        singer.EnsureLoaded();
+        PhonemizerFactory? factory = PhonemizerFactory.Get(phonemizerName);
         if (factory != null) track.Phonemizer = factory.Create();
 
         UVoicePart part = project.parts.OfType<UVoicePart>().First();
@@ -151,7 +154,33 @@ public static class SingerAuditionService
 
         foreach (UNote note in unsingable) part.notes.Remove(note);
         project.ValidateFull();
+        WaitForPhonemes(part, total - unsingable.Count);
         return (total, unsingable.Count, usedFallback);
+    }
+
+    /// <summary>
+    /// 音素是后台异步算出来的，渲染前要等它们落到工程里，否则声部是空的、只会听到伴奏。
+    /// 等到大部分音符都有了音素并且数量稳定一小会儿为止。
+    /// </summary>
+    private static void WaitForPhonemes(UVoicePart part, int expectedNotes)
+    {
+        DateTime deadline = DateTime.UtcNow.AddSeconds(40);
+        int lastCount = -1;
+        int stableRounds = 0;
+        while (DateTime.UtcNow < deadline)
+        {
+            List<UPhoneme> phonemes;
+            lock (part) { phonemes = [.. part.phonemes]; }
+            int covered = phonemes.Select(phoneme => phoneme.Parent).Distinct().Count();
+            if (phonemes.Count > 0 && covered >= expectedNotes * 0.8)
+            {
+                stableRounds = phonemes.Count == lastCount ? stableRounds + 1 : 0;
+                if (stableRounds >= 3) return;
+            }
+            lastCount = phonemes.Count;
+            Thread.Sleep(200);
+        }
+        Log.Warning("试听：等待音素超时，期望 {Expected} 个音符", expectedNotes);
     }
 
     private static readonly Regex HintPattern = new(@"\[(.*?)\]", RegexOptions.Compiled);
@@ -160,7 +189,8 @@ public static class SingerAuditionService
     private static HashSet<UNote> FindUnsingable(UProject project, UTrack track, USinger singer, List<UNote> notes)
     {
         HashSet<UNote> bad = [];
-        Phonemizer phonemizer = track.Phonemizer;
+        // 用独立的音素器实例：工程自己的那个可能正被后台音素线程使用。
+        Phonemizer phonemizer = PhonemizerFactory.Get(track.Phonemizer.GetType())?.Create() ?? track.Phonemizer;
         Phonemizer.Note[][] groups = [.. notes.Select(note =>
         {
             string? hint = null;

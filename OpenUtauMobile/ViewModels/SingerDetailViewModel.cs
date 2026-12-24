@@ -183,6 +183,12 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
         {
             return;
         }
+        catch (Services.AuditionLanguageNotSupportedException exception)
+        {
+            // 声库不是日文：不是出错，只提示之后会支持。
+            ToastService.Enqueue(exception.Message);
+            return;
+        }
         catch (Exception exception)
         {
             Log.Error(exception, "歌手试听渲染失败");

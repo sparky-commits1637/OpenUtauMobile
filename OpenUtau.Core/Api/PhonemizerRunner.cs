@@ -23,6 +23,7 @@ namespace OpenUtau.Api {
     }
 
     internal class PhonemizerResponse {
+        public UProject project;
         public UVoicePart part;
         public long timestamp;
         public int[] noteIndexes;
@@ -106,15 +107,21 @@ namespace OpenUtau.Api {
 
         void SendResponse(PhonemizerResponse response) {
             Task.Factory.StartNew(_ => {
-                if (DocManager.Inst.Project.parts.Contains(response.part)) {
+                // Mobile: 结果交给发出请求的工程（例如歌手试听用的独立工程），而不只是当前编辑的工程。
+                var project = response.project != null && response.project.parts.Contains(response.part)
+                    ? response.project
+                    : DocManager.Inst.Project;
+                if (project.parts.Contains(response.part)) {
                     response.part.SetPhonemizerResponse(response);
                 }
-                DocManager.Inst.Project.Validate(new ValidateOptions {
+                project.Validate(new ValidateOptions {
                     SkipTiming = true,
                     Part = response.part,
                     SkipPhonemizer = true,
                 });
-                DocManager.Inst.ExecuteCmd(new PhonemizedNotification(response.part));
+                if (project == DocManager.Inst.Project) {
+                    DocManager.Inst.ExecuteCmd(new PhonemizedNotification(response.part));
+                }
             }, null, CancellationToken.None, TaskCreationOptions.None, mainScheduler);
         }
 
@@ -125,6 +132,7 @@ namespace OpenUtau.Api {
             if (request.singer == null || !request.singer.Found || phonemizers == null || phonemizers.Length == 0) {
                 return new PhonemizerResponse() {
                     noteIndexes = request.noteIndexes,
+                    project = request.project,
                     part = request.part,
                     phonemes = new Phonemizer.Phoneme[][] { },
                     timestamp = request.timestamp,
@@ -226,6 +234,7 @@ namespace OpenUtau.Api {
 
             return new PhonemizerResponse() {
                 noteIndexes = request.noteIndexes,
+                project = request.project,
                 part = request.part,
                 phonemes = result.ToArray(),
                 timestamp = request.timestamp,
