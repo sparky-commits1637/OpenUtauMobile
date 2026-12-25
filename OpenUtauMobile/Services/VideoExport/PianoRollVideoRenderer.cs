@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using OpenUtauMobile.Controls;
+using OpenUtauMobile.Services.Editor;
 using SkiaSharp;
 
 namespace OpenUtauMobile.Services.VideoExport;
@@ -32,7 +33,7 @@ public sealed class PianoRollVideoRenderer : IDisposable
     private const float PlayheadRatio = 0.5f;
 
     /// <summary>镜头向目标音高靠拢的速度，值越大越快。</summary>
-    private const double CameraSharpness = 8;
+    private const double CameraFrequencyHz = 1.4;
 
     /// <summary>音符开始前多少毫秒镜头就开始转向它。</summary>
     private const double CameraLookaheadMs = 150;
@@ -79,6 +80,8 @@ public sealed class PianoRollVideoRenderer : IDisposable
     private readonly Dictionary<char, SKTypeface> _typefaces = [];
     private readonly List<HarmonyState> _harmonies = [];
     private double _cameraKey;
+    private double _cameraVelocity;
+    private double _cameraTarget;
     private bool _cameraReady;
 
     /// <summary>一条和声层的镜头状态。</summary>
@@ -87,7 +90,13 @@ public sealed class PianoRollVideoRenderer : IDisposable
         public VideoHarmonyLayer Layer { get; } = layer;
 
         /// <summary>该层镜头中心，半音坐标。</summary>
-        public double CameraKey { get; set; }
+        public double CameraKey;
+
+        /// <summary>该层镜头速度（半音/秒），用于弹簧平滑；用字段以便按引用传递。</summary>
+        public double Velocity;
+
+        /// <summary>该层镜头最近一次的目标，休止时镜头继续朝它收敛。</summary>
+        public double Target { get; set; }
 
         public bool Ready { get; set; }
 
@@ -187,7 +196,7 @@ public sealed class PianoRollVideoRenderer : IDisposable
 
     #region 镜头
 
-    /// <summary>每帧把镜头向当前或即将到来的音符中心推进一步，休止时保持不动。</summary>
+    /// <summary>每帧用弹簧平滑把镜头推向当前或即将到来的音符中心，休止时继续朝上一个目标收敛。</summary>
     private void UpdateCamera(double nowMs, double dtSeconds)
     {
         IReadOnlyList<VideoNote> notes = _scene.Notes.Notes;
@@ -203,13 +212,14 @@ public sealed class PianoRollVideoRenderer : IDisposable
             // 第一帧直接取第一个音符，避免片头从音域边缘滑入。
             double initial = notes.Count > 0 ? ToneToKey(notes[Math.Min(index, notes.Count - 1)].Tone) : ToneToKey(60);
             _cameraKey = target ?? initial;
+            _cameraTarget = _cameraKey;
             _cameraReady = true;
             return;
         }
 
-        if (target == null) return;
-        double alpha = 1 - Math.Exp(-CameraSharpness * Math.Max(0, dtSeconds));
-        _cameraKey += (target.Value - _cameraKey) * alpha;
+        // 休止时保留上一个目标，弹簧继续收敛而不是停在半路。
+        if (target != null) _cameraTarget = target.Value;
+        SpringSmoother.Step(ref _cameraKey, ref _cameraVelocity, _cameraTarget, dtSeconds, CameraFrequencyHz);
     }
 
     /// <summary>
@@ -236,22 +246,30 @@ public sealed class PianoRollVideoRenderer : IDisposable
                 double initial = target ?? ToneToKey(notes[Math.Min(index, notes.Count - 1)].Tone);
                 h.Aligned = IsInView(initial, mainTop, 1.5);
                 h.CameraKey = h.Aligned ? _cameraKey : initial;
+                h.Target = h.CameraKey;
                 h.Ready = true;
                 continue;
             }
 
             if (target == null)
             {
-                // 没有目标时：已对齐的层继续贴着主镜头，未对齐的层保持不动。
-                if (h.Aligned) h.CameraKey = _cameraKey;
+                // 没有目标时：已对齐的层继续贴着主镜头，未对齐的层继续朝上一个目标收敛。
+                if (h.Aligned)
+                {
+                    h.CameraKey = _cameraKey;
+                    h.Velocity = _cameraVelocity;
+                }
+                else
+                {
+                    SpringSmoother.Step(ref h.CameraKey, ref h.Velocity, h.Target, dt, CameraFrequencyHz);
+                }
                 continue;
             }
 
             h.Aligned = IsInView(target.Value, mainTop, h.Aligned ? 0.25 : 1.5);
-            double desired = h.Aligned ? _cameraKey : target.Value;
-            double sharpness = h.Aligned ? CameraSharpness * HarmonyAlignBoost : CameraSharpness;
-            double alpha = 1 - Math.Exp(-sharpness * dt);
-            h.CameraKey += (desired - h.CameraKey) * alpha;
+            h.Target = h.Aligned ? _cameraKey : target.Value;
+            double frequency = h.Aligned ? CameraFrequencyHz * HarmonyAlignBoost : CameraFrequencyHz;
+            SpringSmoother.Step(ref h.CameraKey, ref h.Velocity, h.Target, dt, frequency);
             if (h.Aligned && Math.Abs(h.CameraKey - _cameraKey) < 0.02) h.CameraKey = _cameraKey;
         }
     }

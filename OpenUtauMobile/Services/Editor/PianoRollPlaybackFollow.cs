@@ -8,14 +8,16 @@ namespace OpenUtauMobile.Services.Editor
     {
         private const double EdgeRatio = 0.1;
         private const double StopEpsilonKeys = 0.01;
-        private const double LerpSharpness = 10;
-        private const double MaxStepViewportRatio = 0.35;
+        // 弹簧固有频率（Hz）与速度判停阈值。
+        private const double SpringFrequencyHz = 1.6;
+        private const double StopVelocityKeys = 0.05;
         private UVoicePart? _part;
         private UNote? _targetNote;
         private int _mode;
         private double _visibleKeys;
         private double _target;
         private bool _active;
+        private double _velocity;
 
         /// <summary>清除旧音符与未完成的滚动目标。</summary>
         public void Reset()
@@ -23,13 +25,13 @@ namespace OpenUtauMobile.Services.Editor
             _part = null;
             _targetNote = null;
             _active = false;
+            _velocity = 0;
         }
 
-        /// <summary>按播放位置确定纵向滚动目标，并用指数趋近插值推进一次动画。</summary>
+        /// <summary>按播放位置确定纵向滚动目标，并用弹簧平滑推进一次动画。</summary>
         /// <remarks>
-        /// 这不是固定时长的起终点补间：每次从当前偏移出发，移动剩余距离的一部分，越接近目标越慢。
-        /// 未触发单步限幅时，剩余距离按 exp(-10 * seconds) 衰减，时间常数为 0.1 秒。
-        /// 新音符触发滚动时只替换目标，下一步直接从当前偏移转向；不等待旧动画结束。
+        /// 用欠阻尼弹簧推进：位置与速度连续，先加速再减速，到位时有约 1.5% 的轻微回弹。
+        /// 新音符触发滚动时只替换目标，速度保持连续地转向；不等待旧动画结束。
         /// </remarks>
         /// <param name="mode">0 为关闭，1 为边界滚动，2 为保持中心；其他值按关闭处理。</param>
         /// <param name="playing">是否正在实际回放；停止或等待渲染时清除动画。</param>
@@ -86,29 +88,16 @@ namespace OpenUtauMobile.Services.Editor
 
             // 没有待完成的目标则保持原位；有目标时，不依赖当前音符是否仍越界或是否进入休止。
             if (!_active) return offset;
-            double delta = _target - offset;
-            // 指数趋近理论上不会精确到达目标，剩余距离不超过 0.01 半音时直接对齐并结束。
-            if (Math.Abs(delta) <= StopEpsilonKeys)
+            // 弹簧平滑：速度连续，换目标时镜头是转向而不是急停；到位并且速度接近零才结束。
+            double position = offset;
+            SpringSmoother.Step(ref position, ref _velocity, _target, seconds, SpringFrequencyHz);
+            if (Math.Abs(_target - position) <= StopEpsilonKeys && Math.Abs(_velocity) <= StopVelocityKeys)
             {
                 _active = false;
+                _velocity = 0;
                 return _target;
             }
-
-            // 每次取剩余距离的 alpha 比例：next = offset + (target - offset) * alpha。
-            // 默认 20 Hz 时 seconds = 0.05、alpha ≈ 0.393，即每次移动约 39.3% 的剩余距离。
-            // 负时间按零处理；改变时间步长会相应调整比例，未限幅时保持相同的指数衰减速度。
-            double alpha = 1 - Math.Exp(-LerpSharpness * Math.Max(0, seconds));
-            // 大跨度跳音时，单次位移最多为可见高度的 35%，避免一次更新跨越过大。
-            // 此限幅会延长大跨度滚动的收敛时间；它按更新次数生效，并非每秒速度上限。
-            double step = Math.Clamp(delta * alpha, -visibleKeys * MaxStepViewportRatio, visibleKeys * MaxStepViewportRatio);
-            double next = offset + step;
-            // 本次推进后再检查一次阈值，达到精度就立即落到目标，避免多等一次更新。
-            if (Math.Abs(_target - next) <= StopEpsilonKeys)
-            {
-                _active = false;
-                return _target;
-            }
-            return next;
+            return position;
         }
 
         /// <summary>按音符集合顺序取覆盖当前 Tick 的首个有效音符，结束 Tick 属于下一段。</summary>
