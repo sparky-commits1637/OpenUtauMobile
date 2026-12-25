@@ -189,24 +189,6 @@ public class PianoRollPlayPosCanvas : Control
         context.FillRectangle(brush, new Rect(left, 0, right - left, height));
     }
 
-    /// <summary>
-    /// 在播放线顶端画一个小菱形，作为本修改版钢琴卷帘的外观标记。
-    /// </summary>
-    private static void DrawCap(DrawingContext context, double x, Color color)
-    {
-        const double radius = 6.0;
-        StreamGeometry geometry = new();
-        using (StreamGeometryContext figure = geometry.Open())
-        {
-            figure.BeginFigure(new Point(x, 0), true);
-            figure.LineTo(new Point(x + radius, radius));
-            figure.LineTo(new Point(x, radius * 2));
-            figure.LineTo(new Point(x - radius, radius));
-            figure.EndFigure(true);
-        }
-        context.DrawGeometry(new SolidColorBrush(color), null, geometry);
-    }
-
     public override void Render(DrawingContext context)
     {
         double x = Math.Round(PlayMarkerScreenX) + 0.5;
@@ -236,7 +218,5 @@ public class PianoRollPlayPosCanvas : Control
             context.DrawLine(ThemeResources.GetPen("Sem.Color.Primary", 2),
                 new Point(x, 0), new Point(x, Bounds.Height));
         }
-
-        DrawCap(context, x, lineColor);
     }
 }
