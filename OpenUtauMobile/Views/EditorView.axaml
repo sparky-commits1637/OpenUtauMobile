@@ -80,7 +80,8 @@
                     <ScrollViewer x:Name="QuantizeTimeGroupViewport" Grid.Column="2" MaxWidth="112"
                         HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <ComboBox x:Name="QuantizeSelector" Width="112" VerticalAlignment="Center"
+                            <!-- 量化下拉框做成胶囊形，和原版 OpenUtau Mobile 的样式区分开 -->
+                            <ComboBox x:Name="QuantizeSelector" Width="112" VerticalAlignment="Center" CornerRadius="24"
                                 ItemsSource="{x:Static local:ViewConstants.SnapDivOptions}"
                                 SelectedItem="{Binding SnapDiv, Mode=TwoWay}"
                                 ToolTip.Tip="{DynamicResource Editor.Quantize}" AutomationProperties.Name="{DynamicResource Editor.Quantize}">
