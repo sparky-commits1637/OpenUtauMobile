@@ -938,7 +938,8 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             PopupService.Show<List<UTrack>?>(new BatchSingerPopup(), picker));
         if (chosen is not { Count: > 0 }) return;
 
-        USinger? singer = await TrackHeaderService.Inst.PickSingerAsync(null);
+        SingerPickerResult? picked = await TrackHeaderService.Inst.PickSingerAsync(null);
+        USinger? singer = picked?.Singer;
         if (singer == null || !ReferenceEquals(project, DocManager.Inst.Project)) return;
 
         int done = 0;
