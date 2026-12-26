@@ -3032,4 +3032,40 @@ Applying replaces the source of this input.</value></data>
   <data name="EditorMore.ForceRerender" xml:space="preserve">
     <value>Принудительный рендер</value>
   </data>
+  <data name="Common.ToggleRail" xml:space="preserve">
+    <value>Развернуть или свернуть боковую панель</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency" xml:space="preserve">
+    <value>Низкая задержка AudioTrack</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency.Desc" xml:space="preserve">
+    <value>Уменьшает задержку воспроизведения, но может увеличить расход заряда. Перезапустите приложение, чтобы применить настройку.</value>
+  </data>
+  <data name="Editor.EmptyPart.Select" xml:space="preserve"><value>Выберите партию</value></data>
+  <data name="Editor.EmptyPart.Hint" xml:space="preserve"><value>Выберите партию для редактирования или дорожку для создания новой партии.</value></data>
+  <data name="Editor.EmptyPart.Start" xml:space="preserve"><value>Начните создавать</value></data>
+  <data name="Editor.EmptyPart.Create" xml:space="preserve"><value>Создать партию</value></data>
+  <data name="Editor.EmptyPart.Multiple" xml:space="preserve"><value>Выбрано партий: {0}</value></data>
+  <data name="Editor.EmptyPart.EditOne" xml:space="preserve"><value>Для редактирования выберите одну партию.</value></data>
+  <data name="BatchEdit.Validation.RendererUnsupported" xml:space="preserve">
+    <value>Текущий рендерер не поддерживает операцию «{0}».</value>
+  </data>
+  <data name="ExportLogs.Exporting" xml:space="preserve"><value>Экспорт…</value></data>
+  <data name="ExportLogs.IncludeCrashLogs" xml:space="preserve"><value>Включить журналы сбоев Android</value></data>
+  <data name="ExportLogs.CrashCount" xml:space="preserve"><value>Сбоев: {0}</value></data>
+  <data name="PluginWebSettings.WebBack" xml:space="preserve"><value>Назад по истории страницы</value></data>
+  <data name="PluginWebSettings.WebRefresh" xml:space="preserve"><value>Обновить веб-страницу</value></data>
+  <data name="Settings.Edit.SingerNameLanguage" xml:space="preserve"><value>Язык отображения имён певцов</value></data>
+  <data name="Settings.Edit.SingerNameLanguage.Original" xml:space="preserve"><value>Исходное имя</value></data>
+  <data name="Settings.Edit.Metronome.Volume" xml:space="preserve"><value>Громкость</value></data>
+  <data name="Settings.Edit.Metronome.HighFrequency" xml:space="preserve"><value>Высокая частота</value></data>
+  <data name="Settings.Edit.Metronome.LowFrequency" xml:space="preserve"><value>Низкая частота</value></data>
+  <data name="Settings.Render.SkipRenderingMutedTracks" xml:space="preserve"><value>Пропускать заглушённые дорожки при рендеринге</value></data>
+  <data name="Settings.Render.MergePhrases" xml:space="preserve"><value>Интервал объединения фраз</value></data>
+  <data name="Settings.Render.MergePhrases.Auto" xml:space="preserve"><value>Автообъединение</value></data>
+  <data name="Settings.Render.DiffSingerDepth" xml:space="preserve"><value>Глубина рендеринга</value></data>
+  <data name="Settings.Render.DiffSingerTensorCache" xml:space="preserve"><value>Кэш тензоров</value></data>
+  <data name="Settings.Render.DiffSingerVarianceLocalPitchPatch" xml:space="preserve"><value>Сохранять детали вокала в неизменённых участках</value></data>
+  <data name="Settings.Render.DiffSingerLangCodeHide" xml:space="preserve"><value>Скрывать языковые префиксы в редакторе фонем</value></data>
+  <data name="Settings.File.RememberFileTypes" xml:space="preserve"><value>Запоминать файлы этих форматов в списке недавних</value></data>
 </root>

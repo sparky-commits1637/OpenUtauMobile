@@ -3079,4 +3079,57 @@ Applying replaces the source of this input.</value></data>
   <data name="ResamplerCatalog.FilePicker.Title" xml:space="preserve">
     <value>Select a resampler</value>
   </data>
+  <data name="Common.ToggleRail" xml:space="preserve">
+    <value>Expand or collapse sidebar</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency" xml:space="preserve">
+    <value>AudioTrack low latency mode</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency.Desc" xml:space="preserve">
+    <value>Reduces playback latency but may use more power. Restart the app to apply.</value>
+  </data>
+  <data name="SingerDetail.Actions" xml:space="preserve">
+    <value>Voicebank actions</value>
+  </data>
+  <data name="Editor.EmptyPart.Select" xml:space="preserve"><value>Select a part</value></data>
+  <data name="Editor.EmptyPart.Hint" xml:space="preserve"><value>Select a part to edit it, or choose a track to create a new one.</value></data>
+  <data name="Editor.EmptyPart.Start" xml:space="preserve"><value>Start creating</value></data>
+  <data name="Editor.EmptyPart.Create" xml:space="preserve"><value>Create part</value></data>
+  <data name="Editor.EmptyPart.Multiple" xml:space="preserve"><value>{0} parts selected</value></data>
+  <data name="Editor.EmptyPart.EditOne" xml:space="preserve"><value>Select a single part to edit it.</value></data>
+  <data name="BatchEdit.Validation.RendererUnsupported" xml:space="preserve">
+    <value>The current renderer does not support “{0}”.</value>
+  </data>
+  <data name="ExportLogs.Exporting" xml:space="preserve"><value>Exporting…</value></data>
+  <data name="ExportLogs.IncludeCrashLogs" xml:space="preserve"><value>Include Android crash logs</value></data>
+  <data name="ExportLogs.CrashCount" xml:space="preserve"><value>Crashes: {0}</value></data>
+  <data name="PluginManager.UnsupportedContract" xml:space="preserve"><value>Plugin contract {0} is unsupported. This host accepts {1}–{2}.</value></data>
+  <data name="PluginManager.PackageConflict" xml:space="preserve"><value>Package {0} conflicts with {1}.</value></data>
+  <data name="PluginManager.CapabilityConflict" xml:space="preserve"><value>{0} conflicts with plugin {1}.</value></data>
+  <data name="PluginManager.UpdatePendingDeletion" xml:space="preserve"><value>Cancel the scheduled uninstall before updating this plugin.</value></data>
+  <data name="PluginManager.UpdateAlreadyPending" xml:space="preserve"><value>Restart to finish the pending plugin update first.</value></data>
+  <data name="PluginManager.Downgrade" xml:space="preserve"><value>The installed version is {0}. Version {1} is older.</value></data>
+  <data name="PluginManager.InstallChanged" xml:space="preserve"><value>The source or installed plugin changed. Review the installation again.</value></data>
+  <data name="PluginManager.SamePluginInstalled" xml:space="preserve"><value>This plugin file is already installed.</value></data>
+  <data name="PluginManager.UpdateTitle" xml:space="preserve"><value>Update plugin</value></data>
+  <data name="PluginManager.UpdateQuestion" xml:space="preserve"><value>Replace {0} ({1} → {2}) at {3} the next time the app starts?</value></data>
+  <data name="PluginManager.UpdateQueued" xml:space="preserve"><value>Plugin update scheduled</value></data>
+  <data name="PluginManager.PendingUpdate" xml:space="preserve"><value>Update to {0} pending restart</value></data>
+  <data name="PluginManager.PendingRestore" xml:space="preserve"><value>Restart to restore the previous version</value></data>
+  <data name="PluginManager.PendingUpdateFailed" xml:space="preserve"><value>Some plugins could not be updated. Check the plugin list.</value></data>
+  <data name="PluginWebSettings.WebBack" xml:space="preserve"><value>Go back in webpage</value></data>
+  <data name="PluginWebSettings.WebRefresh" xml:space="preserve"><value>Reload webpage</value></data>
+  <data name="Settings.Edit.SingerNameLanguage" xml:space="preserve"><value>Singer name display language</value></data>
+  <data name="Settings.Edit.SingerNameLanguage.Original" xml:space="preserve"><value>Original name</value></data>
+  <data name="Settings.Edit.Metronome.Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Settings.Edit.Metronome.HighFrequency" xml:space="preserve"><value>High frequency</value></data>
+  <data name="Settings.Edit.Metronome.LowFrequency" xml:space="preserve"><value>Low frequency</value></data>
+  <data name="Settings.Render.SkipRenderingMutedTracks" xml:space="preserve"><value>Skip muted tracks when rendering</value></data>
+  <data name="Settings.Render.MergePhrases" xml:space="preserve"><value>Phrase merge interval</value></data>
+  <data name="Settings.Render.MergePhrases.Auto" xml:space="preserve"><value>Auto merge</value></data>
+  <data name="Settings.Render.DiffSingerDepth" xml:space="preserve"><value>Rendering depth</value></data>
+  <data name="Settings.Render.DiffSingerTensorCache" xml:space="preserve"><value>Tensor cache</value></data>
+  <data name="Settings.Render.DiffSingerVarianceLocalPitchPatch" xml:space="preserve"><value>Preserve singing details in unedited regions</value></data>
+  <data name="Settings.Render.DiffSingerLangCodeHide" xml:space="preserve"><value>Hide language prefixes in the phoneme editor</value></data>
+  <data name="Settings.File.RememberFileTypes" xml:space="preserve"><value>Remember these file types in Recent</value></data>
 </root>

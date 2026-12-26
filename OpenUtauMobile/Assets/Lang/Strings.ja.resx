@@ -3073,4 +3073,40 @@ Applying replaces the source of this input.</value></data>
   <data name="EditorMore.ForceRerender" xml:space="preserve">
     <value>強制再レンダリング</value>
   </data>
+  <data name="Common.ToggleRail" xml:space="preserve">
+    <value>サイドバーを展開・折りたたむ</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency" xml:space="preserve">
+    <value>AudioTrack 低遅延モード</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency.Desc" xml:space="preserve">
+    <value>再生の遅延を抑えますが、消費電力が増える場合があります。アプリの再起動後に反映されます。</value>
+  </data>
+  <data name="Editor.EmptyPart.Select" xml:space="preserve"><value>パートを選択</value></data>
+  <data name="Editor.EmptyPart.Hint" xml:space="preserve"><value>編集するパートを選ぶか、トラックを選んでパートを作成します。</value></data>
+  <data name="Editor.EmptyPart.Start" xml:space="preserve"><value>制作を始める</value></data>
+  <data name="Editor.EmptyPart.Create" xml:space="preserve"><value>パートを作成</value></data>
+  <data name="Editor.EmptyPart.Multiple" xml:space="preserve"><value>{0} 個のパートを選択中</value></data>
+  <data name="Editor.EmptyPart.EditOne" xml:space="preserve"><value>編集するパートを1つ選んでください。</value></data>
+  <data name="BatchEdit.Validation.RendererUnsupported" xml:space="preserve">
+    <value>現在のレンダラーは「{0}」に対応していません。</value>
+  </data>
+  <data name="ExportLogs.Exporting" xml:space="preserve"><value>エクスポート中…</value></data>
+  <data name="ExportLogs.IncludeCrashLogs" xml:space="preserve"><value>Android のクラッシュログも含める</value></data>
+  <data name="ExportLogs.CrashCount" xml:space="preserve"><value>クラッシュ {0} 件</value></data>
+  <data name="PluginWebSettings.WebBack" xml:space="preserve"><value>前のウェブページに戻る</value></data>
+  <data name="PluginWebSettings.WebRefresh" xml:space="preserve"><value>ウェブページを再読み込み</value></data>
+  <data name="Settings.Edit.SingerNameLanguage" xml:space="preserve"><value>歌手名の表示言語</value></data>
+  <data name="Settings.Edit.SingerNameLanguage.Original" xml:space="preserve"><value>元の名前</value></data>
+  <data name="Settings.Edit.Metronome.Volume" xml:space="preserve"><value>音量</value></data>
+  <data name="Settings.Edit.Metronome.HighFrequency" xml:space="preserve"><value>高音の周波数</value></data>
+  <data name="Settings.Edit.Metronome.LowFrequency" xml:space="preserve"><value>低音の周波数</value></data>
+  <data name="Settings.Render.SkipRenderingMutedTracks" xml:space="preserve"><value>レンダリング時にミュート中のトラックをスキップ</value></data>
+  <data name="Settings.Render.MergePhrases" xml:space="preserve"><value>フレーズ結合間隔</value></data>
+  <data name="Settings.Render.MergePhrases.Auto" xml:space="preserve"><value>自動結合</value></data>
+  <data name="Settings.Render.DiffSingerDepth" xml:space="preserve"><value>レンダリング深度</value></data>
+  <data name="Settings.Render.DiffSingerTensorCache" xml:space="preserve"><value>テンソルキャッシュ</value></data>
+  <data name="Settings.Render.DiffSingerVarianceLocalPitchPatch" xml:space="preserve"><value>未編集部分の歌唱の細部を保持</value></data>
+  <data name="Settings.Render.DiffSingerLangCodeHide" xml:space="preserve"><value>音素エディターで言語プレフィックスを隠す</value></data>
+  <data name="Settings.File.RememberFileTypes" xml:space="preserve"><value>最近開いたファイルに記録する形式</value></data>
 </root>
