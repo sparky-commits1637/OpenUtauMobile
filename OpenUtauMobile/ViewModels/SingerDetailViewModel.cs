@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using System.Collections.Generic;
 using System.IO;
 using System.Reactive;
@@ -7,9 +8,11 @@ using Avalonia.Media.Imaging;
 using OpenUtau.Core;
 using OpenUtau.Core.Ustx;
 using OpenUtauMobile.Helpers;
+using OpenUtauMobile.Plugin.Abstractions;
 using OpenUtauMobile.Services;
 using OpenUtauMobile.Services.Dialogs;
 using OpenUtauMobile.Services.Platform;
+using OpenUtauMobile.Services.SingerPlugins;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using Serilog;
@@ -20,6 +23,7 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
 {
     public ReactiveCommand<Unit, Unit> BackCommand { get; }
     public ReactiveCommand<Unit, Unit> DeleteCommand { get; }
+    public ReactiveCommand<SingerActionDescriptor, Unit> SingerActionCommand { get; }
     public ReactiveCommand<Unit, Unit> OpenWebCommand { get; }
     /// <summary>检查当前声库的健康状况，并用普通人能读懂的文字显示报告。</summary>
     public ReactiveCommand<Unit, Unit> CheckVoicebankCommand { get; }
@@ -43,6 +47,8 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
     public bool CanDelete => Services.SingerPlugins.BuiltinSingerMaintenance.CanUninstall(_singer)
         || (Services.SingerPlugins.SingerDeletionService.Find(_singer) is { } candidate
             && Services.SingerPlugins.SingerDeletionService.CanDelete(candidate));
+    public ImmutableArray<SingerActionDescriptor> SingerActions { get; private set; }
+    public bool HasSingerActions => !SingerActions.IsDefaultOrEmpty;
 
     public string SingerName => _singer.LocalizedName;
     public string SingerId => _singer.Id ?? string.Empty;
@@ -79,6 +85,8 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
         BackCommand = ReactiveCommand.Create(OnBack);
         DeleteCommand = ReactiveCommand.CreateFromTask(OnDeleteAsync,
             this.WhenAnyValue(_ => _.CanDelete));
+        SingerActions = SingerActionService.GetActions(singer);
+        SingerActionCommand = ReactiveCommand.CreateFromTask<SingerActionDescriptor>(OnSingerActionAsync);
 
         // Create OpenWebCommand - enabled only when HasWeb is true
         IObservable<bool> canOpenWeb = this.WhenAnyValue(x => x.HasWeb);
@@ -101,7 +109,7 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
         _favoriteSubscription.Dispose();
         _avatarRequest = null;
         AvatarBitmap = null;
-        BackCommand.Dispose(); DeleteCommand.Dispose(); OpenWebCommand.Dispose(); CheckVoicebankCommand.Dispose(); AuditionCommand.Dispose();
+        BackCommand.Dispose(); DeleteCommand.Dispose(); OpenWebCommand.Dispose(); SingerActionCommand.Dispose(); CheckVoicebankCommand.Dispose(); AuditionCommand.Dispose();
         if (IsAuditionPlaying) Services.SingerAuditionService.Stop();
     }
 
@@ -110,20 +118,22 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
     {
         if (!_isProviderSinger) return;
         Services.SingerPlugins.SingerCandidate? candidate = Services.SingerPlugins.SingerDeletionService.Find(_singer);
-        if (candidate?.Entry.Singer is not { } current)
+        if (candidate?.Singer is not { } current)
         {
             Navigator.NavigateBack(this);
             return;
         }
         if (ReferenceEquals(_singer, current)) return;
         _singer = current;
+        SingerActions = SingerActionService.GetActions(current);
         IsFavorite = current.IsFavourite;
         AvatarBitmap = null;
         this.RaisePropertyChanged(nameof(HasAvatar));
         _ = LoadAvatarAsync();
         string[] properties = [nameof(SingerName), nameof(SingerId), nameof(SingerType), nameof(Author), nameof(Voice),
             nameof(Web), nameof(Version), nameof(OtherInfo), nameof(Location), nameof(DefaultPhonemizer), nameof(HasAuthor), nameof(HasVoice),
-            nameof(HasWeb), nameof(HasVersion), nameof(HasOtherInfo), nameof(HasLocation), nameof(HasDefaultPhonemizer), nameof(CanDelete)];
+            nameof(HasWeb), nameof(HasVersion), nameof(HasOtherInfo), nameof(HasLocation), nameof(HasDefaultPhonemizer),
+            nameof(CanDelete), nameof(SingerActions), nameof(HasSingerActions)];
         foreach (string property in properties)
             this.RaisePropertyChanged(property);
     }
@@ -205,6 +215,29 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
         Services.VoicebankCheckReport report = await Services.VoicebankCheckService.CheckAsync(_singer);
         IReadOnlyList<string> options = [LocalizedText.S("VoicebankCheck.Close", "Close")];
         await OptionConfirmPopupService.ShowAsync(report.Title, report.Text, options);
+    }
+
+    /// <summary>确认并运行提供方声明的操作，按刷新后的歌手状态更新详情。</summary>
+    private async Task OnSingerActionAsync(SingerActionDescriptor action)
+    {
+        USinger singer = _singer;
+        string? choice = await OptionConfirmPopupService.ShowAsync(action.DisplayName,
+            action.Confirmation ?? action.Description,
+            [new OptionConfirmOption(L.S("Common.Cancel"), "cancel", isDefault: true),
+                new(action.DisplayName, "apply", isDestructive: action.IsDangerous)]);
+        if (choice != "apply") return;
+        try
+        {
+            await LoadingPopupService.RunAsync(action.DisplayName, _ => SingerActionService.ExecuteAsync(singer, action));
+        }
+        catch (Exception exception)
+        {
+            Log.Error(exception, "Singer action {Action} failed for {SingerId}", action.Id, singer.Id);
+            ErrorDialogService.Show(new ErrorDialogViewModel(new ErrorMessageNotification(action.DisplayName, exception)));
+        }
+
+        if (SingerDeletionService.Find(singer) == null) SingerUninstalled?.Invoke(singer);
+        OnNavigatedTo();
     }
 
     private async Task OnOpenWebAsync()
