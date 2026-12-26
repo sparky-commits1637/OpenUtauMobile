@@ -14,7 +14,9 @@ using Avalonia.Platform;
 using DynamicData.Binding;
 using OpenUtau.Core;
 using OpenUtau.Core.Format;
+using OpenUtau.Core.Render;
 using OpenUtau.Core.Ustx;
+using OpenUtau.Core.Util;
 using OpenUtauMobile.Controls.Gestures;
 using OpenUtauMobile.Themes.OpenUtauMobile.Runtime.Generation;
 using OpenUtauMobile.Themes.OpenUtauMobile.Runtime.Resources;
@@ -98,6 +100,7 @@ public partial class PartsCanvas : Control, ICmdSubscriber
     private const double LabelFontSize = 11;
 
     private const double PartCornerRadius = 6;
+    private const double PhraseProgressHeight = 8;
 
     private const double LabelHorizontalPadding = 3;
     private const double LabelVerticalPadding = 2;
@@ -188,13 +191,18 @@ public partial class PartsCanvas : Control, ICmdSubscriber
         base.OnDataContextChanged(e);
 
         // 订阅只在可见树中有效；导航重建视图不能留下指向旧画布的事件。
-        if (_boundViewModel != null) _boundViewModel.RequestInvalidateVisual -= InvalidateVisual;
+        if (_boundViewModel != null)
+        {
+            _boundViewModel.RequestInvalidateVisual -= InvalidateVisual;
+            _boundViewModel.PhraseProgressChanged -= InvalidateVisual;
+        }
         _boundViewModel = DataContext as EditorViewModel;
         DocManager.Inst.RemoveSubscriber(this);
         if (_isAttached && _boundViewModel != null)
         {
             DocManager.Inst.AddSubscriber(this);
             _boundViewModel.RequestInvalidateVisual += InvalidateVisual;
+            _boundViewModel.PhraseProgressChanged += InvalidateVisual;
         }
 
         if (_boundViewModel is not { } vm)
@@ -235,6 +243,8 @@ public partial class PartsCanvas : Control, ICmdSubscriber
             DocManager.Inst.AddSubscriber(this);
             _boundViewModel.RequestInvalidateVisual -= InvalidateVisual;
             _boundViewModel.RequestInvalidateVisual += InvalidateVisual;
+            _boundViewModel.PhraseProgressChanged -= InvalidateVisual;
+            _boundViewModel.PhraseProgressChanged += InvalidateVisual;
         }
         if (SelectedParts != null)
         {
@@ -249,7 +259,11 @@ public partial class PartsCanvas : Control, ICmdSubscriber
     {
         EndDesktopPointer(true);
         _isAttached = false;
-        if (_boundViewModel != null) _boundViewModel.RequestInvalidateVisual -= InvalidateVisual;
+        if (_boundViewModel != null)
+        {
+            _boundViewModel.RequestInvalidateVisual -= InvalidateVisual;
+            _boundViewModel.PhraseProgressChanged -= InvalidateVisual;
+        }
         if (SelectedParts != null) SelectedParts.CollectionChanged -= OnCollectionChanged;
         base.OnDetachedFromVisualTree(e);
         DocManager.Inst.RemoveSubscriber(this);
@@ -351,6 +365,7 @@ public partial class PartsCanvas : Control, ICmdSubscriber
                 InvalidateVisual();
                 break;
             case TrackCommand:
+            case PhonemizedNotification:
                 InvalidateVisual();
                 break;
             case PartCommand { part: UWavePart wp }:
@@ -412,6 +427,10 @@ public partial class PartsCanvas : Control, ICmdSubscriber
                         radiusX: PartCornerRadius, radiusY: PartCornerRadius);
             }
 
+            if (layout.Fill.Width > 0 && Preferences.Default.RenderStatusInTrackBar &&
+                part is UVoicePart { notes.Count: > 0 } progressPart)
+                DrawPhraseProgress(context, progressPart, layout);
+
             // 2. 缩略图按完整主体绘制在宽侧边框之上，两侧的音符和波形不被背景内缩裁掉。
             using (context.PushClip(new RoundedRect(layout.Body, PartCornerRadius)))
             {
@@ -442,6 +461,37 @@ public partial class PartsCanvas : Control, ICmdSubscriber
             DrawResizeGripLines(context, layout);
         }
         if (_desktopBox is { } box) context.DrawRectangle(null, ThemeResources.GetPen("Sem.Color.Primary", 1), box);
+    }
+
+    /// <summary>沿完整分片对齐乐句条段，并裁剪到选择边框内侧。</summary>
+    private void DrawPhraseProgress(DrawingContext context, UVoicePart part, PartLayout layout)
+    {
+        if (_boundViewModel is not { } editor) return;
+
+        using var clip = context.PushClip(new RoundedRect(layout.Fill, PartCornerRadius));
+        using var opacity = context.PushOpacity(0.65);
+        Rect body = layout.Body;
+        double height = Math.Min(PhraseProgressHeight, body.Height);
+        double top = body.Bottom - height;
+        IBrush brush = ThemeResources.GetBrush("Sem.Color.Outline");
+        if (part.renderPhrases.Count == 0)
+        {
+            context.FillRectangle(brush, new Rect(body.Left, top, body.Width, height));
+            return;
+        }
+
+        double left = body.Left;
+        for (int i = 0; i < part.renderPhrases.Count; i++)
+        {
+            RenderPhrase phrase = part.renderPhrases[i];
+            // 与桌面分片一样，乐句块覆盖到其结束位置，末块延伸到分片末尾。
+            double right = i == part.renderPhrases.Count - 1
+                ? body.Right
+                : Math.Clamp((phrase.end - TickOffset) * TickWidth, left, body.Right);
+            if (right > left && !editor.IsPhraseRendered(part, phrase))
+                context.FillRectangle(brush, new Rect(left, top, right - left, height));
+            left = right;
+        }
     }
 
     /// <summary>

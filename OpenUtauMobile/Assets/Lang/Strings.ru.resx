@@ -326,6 +326,12 @@
   <data name="Settings.Render.PreviewTolerance.Desc" xml:space="preserve">
     <value>When you edit a note, neighbouring notes whose edges changed by less than this are not rendered again while previewing. Exports are always exact. 0 turns it off.</value>
   </data>
+  <data name="Settings.Render.TrackProgress" xml:space="preserve">
+    <value>Показывать ход рендеринга фраз в клипах</value>
+  </data>
+  <data name="Settings.Render.SineWhenNoSinger" xml:space="preserve">
+    <value>Воспроизводить синусоидальный тон, если голос недоступен</value>
+  </data>
   <data name="Settings.Render.ThreadCount" xml:space="preserve">
     <value>Количество потоков рендеринга</value>
   </data>

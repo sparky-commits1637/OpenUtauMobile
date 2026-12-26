@@ -385,6 +385,12 @@
   <data name="Settings.Render.PreviewTolerance.Desc" xml:space="preserve">
     <value>When you edit a note, neighbouring notes whose edges changed by less than this are not rendered again while previewing. Exports are always exact. 0 turns it off.</value>
   </data>
+  <data name="Settings.Render.TrackProgress" xml:space="preserve">
+    <value>パートにフレーズのレンダリング進捗を表示する</value>
+  </data>
+  <data name="Settings.Render.SineWhenNoSinger" xml:space="preserve">
+    <value>使用できる歌手がいないときにサイン波で再生する</value>
+  </data>
   <data name="Settings.Render.ThreadCount" xml:space="preserve">
     <value>レンダースレッド数</value>
   </data>
