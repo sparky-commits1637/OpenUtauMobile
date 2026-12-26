@@ -28,19 +28,46 @@ public class TrackHeaderService : ITrackHeaderService
         }
     }
 
-    public async Task<USinger?> PickSingerAsync(USinger? currentSinger = null)
+    public async Task<SingerPickerResult?> PickSingerAsync(USinger? currentSinger = null)
     {
-        USinger? picked;
-        if (ServiceHub.DesktopSingerPicker != null) picked = await ServiceHub.DesktopSingerPicker(currentSinger);
+        SingerPickerResult? result;
+        if (ServiceHub.DesktopSingerPicker != null)
+            result = await ServiceHub.DesktopSingerPicker(currentSinger) is { } desktopSinger ? new SingerPickerResult(desktopSinger) : null;
         else
         {
             using SingerPickerViewModel picker = new();
-            picked = await PopupService.Show<USinger?>(new SingerPickerPopup(), picker);
+            result = await PopupService.Show<SingerPickerResult>(new SingerPickerPopup(), picker);
         }
         // 首次使用时展示歌手的 readme 条款；未同意则不返回该歌手。
-        if (picked != null && !ReferenceEquals(picked, currentSinger)
+        if (result?.Singer is { } picked && !ReferenceEquals(picked, currentSinger)
             && !await VoicebankTermsService.EnsureAcceptedAsync(picked)) return null;
-        return picked;
+        return result;
+    }
+
+    /// <summary>清空轨道歌手，并在撤销时恢复原有的歌手和渲染设置。</summary>
+    internal static void ClearSinger(UProject project, UTrack track)
+    {
+        if (track.Singer != null)
+        {
+            DocManager manager = DocManager.Inst;
+            manager.StartUndoGroup("Picker.Singer.Clear");
+            try
+            {
+                // 撤销按相反顺序执行，须先恢复歌手再校验原渲染器。
+                manager.ExecuteCmd(new TrackChangeRenderSettingCommand(project, track, track.RendererSettings));
+                manager.ExecuteCmd(new TrackChangeSingerCommand(project, track, null!));
+            }
+            catch
+            {
+                manager.RollBackUndoGroup();
+                throw;
+            }
+            finally
+            {
+                manager.EndUndoGroup();
+            }
+        }
+        ToastService.Enqueue(string.Format(L.S("Picker.Singer.Cleared"), track.TrackName));
     }
 
     public Task<Phonemizer?> PickPhonemizerAsync() => PickPhonemizerAsync(null);

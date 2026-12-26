@@ -7,6 +7,7 @@ using Avalonia.Media.Imaging;
 using OpenUtau.Core;
 using OpenUtau.Core.Ustx;
 using OpenUtauMobile.Helpers;
+using OpenUtauMobile.Services;
 using OpenUtauMobile.Services.Dialogs;
 using OpenUtauMobile.Services.Platform;
 using ReactiveUI;
@@ -98,7 +99,7 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
     public void Dispose()
     {
         _favoriteSubscription.Dispose();
-        AvatarBitmap?.Dispose();
+        _avatarRequest = null;
         AvatarBitmap = null;
         BackCommand.Dispose(); DeleteCommand.Dispose(); OpenWebCommand.Dispose(); CheckVoicebankCommand.Dispose(); AuditionCommand.Dispose();
         if (IsAuditionPlaying) Services.SingerAuditionService.Stop();

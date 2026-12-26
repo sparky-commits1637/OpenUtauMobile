@@ -27,6 +27,9 @@ public class SingerPickerViewModel : PopupViewModelBase, IDisposable
     public bool HasSingers => Singers.Count > 0;
     public string RandomLabel => Helpers.LocalizedText.S("Picker.Singer.Random", "Random singer");
 
+    /// <summary>关闭弹窗并返回清空歌手的结果。</summary>
+    public ReactiveCommand<Unit, Unit> ClearSingerCommand { get; }
+
     /// <summary>取消命令：返回 null。</summary>
     public ReactiveCommand<Unit, Unit> CancelCommand { get; }
 
@@ -34,15 +37,16 @@ public class SingerPickerViewModel : PopupViewModelBase, IDisposable
     {
         SelectSingerCommand = ReactiveCommand.Create<USinger>(singer =>
         {
-            if (SingerManager.Inst.Singers.TryGetValue(singer.Id, out USinger? current)) RaiseClose(current);
+            if (SingerManager.Inst.Singers.TryGetValue(singer.Id, out USinger? current)) RaiseClose(new SingerPickerResult(current));
         });
 
+        ClearSingerCommand = ReactiveCommand.Create(() => { RaiseClose(new SingerPickerResult(null)); });
         CancelCommand = ReactiveCommand.Create(() => { RaiseClose(null); });
         RandomSingerCommand = ReactiveCommand.Create(() =>
         {
             if (Singers.Count == 0) return;
             USinger pick = Singers[Random.Shared.Next(Singers.Count)];
-            if (SingerManager.Inst.Singers.TryGetValue(pick.Id, out USinger? current)) RaiseClose(current);
+            if (SingerManager.Inst.Singers.TryGetValue(pick.Id, out USinger? current)) RaiseClose(new SingerPickerResult(current));
         });
 
         Services.SingerPlugins.SingerDiscoveryService.Instance.Changed += LoadSingers;
@@ -60,7 +64,7 @@ public class SingerPickerViewModel : PopupViewModelBase, IDisposable
     public void Dispose()
     {
         Services.SingerPlugins.SingerDiscoveryService.Instance.Changed -= LoadSingers;
-        SelectSingerCommand.Dispose(); CancelCommand.Dispose(); RandomSingerCommand.Dispose();
+        SelectSingerCommand.Dispose(); ClearSingerCommand.Dispose(); CancelCommand.Dispose(); RandomSingerCommand.Dispose();
     }
 
     public override void RequestBack()
