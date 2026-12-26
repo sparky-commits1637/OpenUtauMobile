@@ -38,7 +38,40 @@ public static class SingerAuditionService
     private static string CachePathOf(USinger singer)
     {
         string key = Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(singer.Id + "|" + singer.Location))).ToLowerInvariant()[..16];
-        return Path.Combine(AuditionDirectory, $"audition-{key}.wav");
+        // v2：旧版本曾缓存过只有伴奏的无人声文件，换个前缀让它们不再被当成有效缓存。
+        return Path.Combine(AuditionDirectory, $"audition-v2-{key}.wav");
+    }
+
+    private static bool _legacyCleaned;
+
+    /// <summary>删除旧版本留下的试听缓存（文件名是 audition-加 16 位十六进制）。</summary>
+    private static void CleanLegacyCache()
+    {
+        if (_legacyCleaned) return;
+        _legacyCleaned = true;
+        try
+        {
+            foreach (string file in Directory.EnumerateFiles(AuditionDirectory, "audition-*.wav"))
+            {
+                if (Regex.IsMatch(Path.GetFileName(file), @"^audition-[0-9a-f]{16}\.wav$")) File.Delete(file);
+            }
+        }
+        catch (Exception exception) { Log.Warning(exception, "清理旧试听缓存失败"); }
+    }
+
+    /// <summary>读取人声文件的峰值（0 到 1），用来识别“渲染成功但全是静音”。</summary>
+    private static float PeakOf(string path)
+    {
+        using WaveFileReader reader = new(path);
+        ISampleProvider samples = reader.ToSampleProvider();
+        float[] buffer = new float[8192];
+        float peak = 0;
+        int read;
+        while ((read = samples.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            for (int i = 0; i < read; i++) peak = Math.Max(peak, Math.Abs(buffer[i]));
+        }
+        return peak;
     }
 
     /// <summary>该歌手的试听是否已经渲染并缓存。</summary>
@@ -57,6 +90,7 @@ public static class SingerAuditionService
     public static async Task<AuditionResult> RenderAsync(USinger singer, CancellationToken ct)
     {
         Directory.CreateDirectory(AuditionDirectory);
+        CleanLegacyCache();
         string finalPath = CachePathOf(singer);
         if (IsPrepared(singer)) return new AuditionResult(finalPath, 0, 0, false);
 
@@ -90,6 +124,10 @@ public static class SingerAuditionService
                     }
                     ct.ThrowIfCancellationRequested();
                     if (!File.Exists(vocalPath)) throw new IOException("The singer could not be rendered.");
+                    // 渲染“成功”但整段是静音，不能当成功：否则只会听到伴奏，还会被缓存起来。
+                    float peak = PeakOf(vocalPath);
+                    Log.Information("试听人声渲染完成：{Singer} 音符 {Total}，峰值 {Peak:F4}", singer.Id, total, peak);
+                    if (peak < 0.001f) throw new InvalidOperationException("The voicebank rendered no sound for the demo song.");
 
                     await Task.Run(() => Mix(vocalPath, instrumentalPath, finalPath), ct);
                     result = new AuditionResult(finalPath, total, skipped, fallback);
