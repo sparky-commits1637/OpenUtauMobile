@@ -17,7 +17,6 @@ namespace OpenUtauMobile.Controls
         private Point _desktopPress, _desktopLast;
         private bool _desktopDragging;
         private bool _desktopMultiSelectTap;
-        private bool _desktopTogglePartToolbar;
         private bool _lastDesktopPressWasLeft;
         private Rect? _desktopBox;
         private UPart[] _desktopSelection = [];
@@ -39,11 +38,8 @@ namespace OpenUtauMobile.Controls
             bool toggle = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
             bool additive = toggle || e.KeyModifiers.HasFlag(KeyModifiers.Shift);
             _desktopSelection = vm.SelectedParts.ToArray();
-            // 先识别扩展到分片外的移动区域，避免误清选区或选中相邻分片。
-            UPart? hit = vm.HitTestMoveHandle(_desktopPress) ?? vm.HitTestPart(_desktopPress);
-            // 在按下前记录是否已经选中，避免首次选中或拖动结束后误展开工具栏。
-            _desktopTogglePartToolbar = left && unmodified && vm.TrackEditMode == TrackEditMode.Normal &&
-                hit != null && vm.SelectedParts.Contains(hit);
+            // 标签绘制在分片内容上方，重叠时优先命中标签。
+            UPart? hit = vm.HitTestMoveLabel(_desktopPress) ?? vm.HitTestPart(_desktopPress);
             if (!left) { _desktopOperation = DesktopPartOperation.Pan; vm.BeginViewportInput(); }
             else if (vm.TrackEditMode == TrackEditMode.MultiSelect && !additive)
             {
@@ -120,13 +116,11 @@ namespace OpenUtauMobile.Controls
                     foreach (UPart part in _desktopSelection) vm.SelectedParts.Add(part);
                 }
                 if (!cancel && !_desktopDragging && _desktopMultiSelectTap) vm.OnGestureTap(point);
-                if (!cancel && !_desktopDragging && _desktopTogglePartToolbar) vm.TogglePartToolbar();
             }
             _desktopBox = null;
             _desktopSelection = [];
             _desktopOperation = DesktopPartOperation.None;
             _desktopMultiSelectTap = false;
-            _desktopTogglePartToolbar = false;
             if (cancel) _lastDesktopPressWasLeft = false;
             pointer?.Capture(null);
             InvalidateVisual();

@@ -498,7 +498,16 @@
     <value>Новий проєкт</value>
   </data>
   <data name="FilePicker.OverwriteWarning" xml:space="preserve">
-    <value>У цій теці вже є файл із такою назвою. Його буде перезаписано.</value>
+    <value>У цій теці вже є файл «{0}». Перезаписати його?</value>
+  </data>
+  <data name="FilePicker.Overwrite" xml:space="preserve">
+    <value>Перезаписати файл</value>
+  </data>
+  <data name="FilePicker.CreateFolderFailed" xml:space="preserve">
+    <value>Не вдалося створити теку</value>
+  </data>
+  <data name="FilePicker.FolderCreated" xml:space="preserve">
+    <value>Теку «{0}» створено</value>
   </data>
   <data name="FilePicker.ImportAudio" xml:space="preserve">
     <value>Імпорт аудіо</value>
@@ -1018,6 +1027,9 @@
   </data>
   <data name="EditorMore.Title" xml:space="preserve">
     <value>Додаткові дії</value>
+  </data>
+  <data name="EditorMore.Save" xml:space="preserve">
+    <value>Зберегти</value>
   </data>
   <data name="EditorMore.SaveAs" xml:space="preserve">
     <value>Зберегти як</value>
@@ -2104,6 +2116,10 @@
   <data name="PianoRoll.PitchTarget.FollowGraph" xml:space="preserve"><value>Ціль малювання: за графом ({0})</value></data>
   <data name="PianoRoll.PitchTarget.Deviation" xml:space="preserve"><value>Ціль малювання: відхилення (PITD)</value></data>
   <data name="PianoRoll.PitchTarget.Override" xml:space="preserve"><value>Ціль малювання: перевизначення (PITO)</value></data>
+  <data name="PianoRoll.PitchTarget.Title" xml:space="preserve"><value>Ціль пензля висоти тону</value></data>
+  <data name="PianoRoll.PitchTarget.Option.Auto" xml:space="preserve"><value>За графом (G)</value></data>
+  <data name="PianoRoll.PitchTarget.Option.Deviation" xml:space="preserve"><value>Відхилення (PITD)</value></data>
+  <data name="PianoRoll.PitchTarget.Option.Override" xml:space="preserve"><value>Перевизначення (PITO)</value></data>
   <data name="Settings.Edit.ShowPitchPenHitArea" xml:space="preserve"><value>Показувати область пензля висоти тону</value></data>
   <data name="RendererSettings.Title" xml:space="preserve">
     <value>Налаштування рендерингу доріжки</value>
@@ -2747,6 +2763,24 @@ Applying replaces the source of this input.</value></data>
   </data>
   <data name="Settings.Edit.ShowGhostNotes.Desc" xml:space="preserve">
     <value>Показувати на тлі фортепіанного редактора ноти інших доріжок, що перетинаються з поточним фрагментом.</value>
+  </data>
+  <data name="Settings.Edit.NoteCreationPreview" xml:space="preserve">
+    <value>Показувати заготовку перед створенням ноти</value>
+  </data>
+  <data name="Settings.Edit.NoteCreationPreview.Desc" xml:space="preserve">
+    <value>Клацання по порожньому місцю показує заготовку «+», натисніть її, щоб створити ноту. Якщо вимкнено, нота створюється одразу (на комп’ютері — подвійним клацанням).</value>
+  </data>
+  <data name="Settings.Edit.NoteVerticalInset" xml:space="preserve">
+    <value>Вертикальний відступ нот</value>
+  </data>
+  <data name="Settings.Edit.NoteVerticalInset.Desc" xml:space="preserve">
+    <value>Порожнє місце над і під кожною нотою в піано-ролі, у пікселях.</value>
+  </data>
+  <data name="Settings.Edit.NoteCornerRadius" xml:space="preserve">
+    <value>Заокруглення кутів нот</value>
+  </data>
+  <data name="Settings.Edit.NoteCornerRadius.Desc" xml:space="preserve">
+    <value>Радіус заокруглення кутів нот у піано-ролі, у пікселях.</value>
   </data>
   <data name="Common.More" xml:space="preserve">
     <value>Інші дії</value>
