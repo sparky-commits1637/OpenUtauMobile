@@ -1,0 +1,34 @@
+diff a/OpenUtauMobile/ViewModels/SingerPickerViewModel.cs b/OpenUtauMobile/ViewModels/SingerPickerViewModel.cs	(rejected hunks)
+@@ -23,6 +21,9 @@ public class SingerPickerViewModel : PopupViewModelBase, IDisposable
+     /// <summary>选中歌手命令：触发关闭并返回该歌手。</summary>
+     public ReactiveCommand<USinger, Unit> SelectSingerCommand { get; }
+ 
++    /// <summary>关闭弹窗并返回清空歌手的结果。</summary>
++    public ReactiveCommand<Unit, Unit> ClearSingerCommand { get; }
++
+     /// <summary>取消命令：返回 null。</summary>
+     public ReactiveCommand<Unit, Unit> CancelCommand { get; }
+ 
+@@ -30,9 +31,10 @@ public class SingerPickerViewModel : PopupViewModelBase, IDisposable
+     {
+         SelectSingerCommand = ReactiveCommand.Create<USinger>(singer =>
+         {
+-            if (SingerManager.Inst.Singers.TryGetValue(singer.Id, out USinger? current)) RaiseClose(current);
++            if (SingerManager.Inst.Singers.TryGetValue(singer.Id, out USinger? current)) RaiseClose(new SingerPickerResult(current));
+         });
+ 
++        ClearSingerCommand = ReactiveCommand.Create(() => { RaiseClose(new SingerPickerResult(null)); });
+         CancelCommand = ReactiveCommand.Create(() => { RaiseClose(null); });
+ 
+         Services.SingerPlugins.SingerDiscoveryService.Instance.Changed += LoadSingers;
+@@ -49,7 +51,9 @@ public class SingerPickerViewModel : PopupViewModelBase, IDisposable
+     public void Dispose()
+     {
+         Services.SingerPlugins.SingerDiscoveryService.Instance.Changed -= LoadSingers;
+-        SelectSingerCommand.Dispose(); CancelCommand.Dispose();
++        SelectSingerCommand.Dispose();
++        ClearSingerCommand.Dispose();
++        CancelCommand.Dispose();
+     }
+ 
+     public override void RequestBack()

@@ -187,7 +187,7 @@ namespace OpenUtauMobile.DesktopUI.Views
         {
             StackPanel tracks = new() { Orientation = Orientation.Horizontal, Spacing = 4 };
             _editor.TrackEditMode = TrackEditMode.Normal;
-            ComboBox snap = new() { ItemsSource = EditorViewModel.QuantizeOptions, MinWidth = 78, DataContext = _editor, Classes = { "DesktopTransportControl" } };
+            ComboBox snap = new() { ItemsSource = EditorViewModel.QuantizeOptions, MinWidth = 78, CornerRadius = new CornerRadius(24), DataContext = _editor, Classes = { "DesktopTransportControl" } };
             snap.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<int>((value, _) => new TextBlock { Text = new SnapDivToLabelConverter().Convert(value, typeof(string), null, System.Globalization.CultureInfo.CurrentCulture)?.ToString() });
             snap.Bind(SelectingItemsControl.SelectedItemProperty, new Binding("SnapDiv") { Mode = BindingMode.TwoWay });
             ToolTip.SetTip(snap, DesktopUi.Label("Editor.Quantize")); tracks.Children.Add(snap);
