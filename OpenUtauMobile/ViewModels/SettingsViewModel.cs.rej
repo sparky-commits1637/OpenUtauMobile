@@ -1,0 +1,41 @@
+diff a/OpenUtauMobile/ViewModels/SettingsViewModel.cs b/OpenUtauMobile/ViewModels/SettingsViewModel.cs	(rejected hunks)
+@@ -1374,11 +1452,39 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
+         DiffSingerSteps = Preferences.Default.DiffSingerSteps;
+         DiffSingerStepsVariance = Preferences.Default.DiffSingerStepsVariance;
+         DiffSingerStepsPitch = Preferences.Default.DiffSingerStepsPitch;
++        DiffSingerDepthPercent = Preferences.Default.DiffSingerDepth * 100;
++        DiffSingerTensorCache = Preferences.Default.DiffSingerTensorCache;
++        DiffSingerVarianceLocalPitchPatch = Preferences.Default.DiffSingerVarianceLocalPitchPatch;
++        DiffSingerLangCodeHide = Preferences.Default.DiffSingerLangCodeHide;
++        MergePhrasesSec = Preferences.Default.MergePhrasesSec;
++        SkipRenderingMutedTracks = Preferences.Default.SkipRenderingMutedTracks;
+         PreRenderEnabled = Preferences.Default.PreRender;
+         RenderStatusInTrackBar = Preferences.Default.RenderStatusInTrackBar;
+         PlaySineWhenNoSinger = Preferences.Default.PlaySineWhenNoSinger;
+         NumRenderThreads = Preferences.Default.NumRenderThreads;
+ 
++        SaveSetting(this.WhenAnyValue(x => x.DiffSingerDepthPercent),
++            value => Preferences.Default.DiffSingerDepth = value / 100);
++        SaveSetting(this.WhenAnyValue(x => x.DiffSingerTensorCache),
++            value => Preferences.Default.DiffSingerTensorCache = value);
++        SaveSetting(this.WhenAnyValue(x => x.DiffSingerVarianceLocalPitchPatch),
++            value => Preferences.Default.DiffSingerVarianceLocalPitchPatch = value);
++        SaveSetting(this.WhenAnyValue(x => x.DiffSingerLangCodeHide),
++            value => Preferences.Default.DiffSingerLangCodeHide = value);
++        SaveSetting(this.WhenAnyValue(x => x.SkipRenderingMutedTracks),
++            value => Preferences.Default.SkipRenderingMutedTracks = value);
++        this.WhenAnyValue(x => x.MergePhrasesSec)
++            .Skip(1)
++            .Subscribe(value =>
++            {
++                Preferences.Default.MergePhrasesSec = (float)value;
++                Preferences.Save();
++                this.RaisePropertyChanged(nameof(MergePhrasesIntervalText));
++                DocManager.Inst.ExecuteCmd(new ValidateProjectNotification());
++                DocManager.Inst.ExecuteCmd(new PreRenderNotification());
++            })
++            .DisposeWith(_disposables);
++
+         this.WhenAnyValue(x => x.PerformanceMonitorEnabled)
+             .Skip(1)
+             .Subscribe(enabled =>

@@ -1147,6 +1147,24 @@
   <data name="Picker.Phonemizer.Title" xml:space="preserve">
     <value>Выбрать фонемайзер</value>
   </data>
+  <data name="Picker.Phonemizer.Language.DE" xml:space="preserve"><value>Немецкий</value></data>
+  <data name="Picker.Phonemizer.Language.EN" xml:space="preserve"><value>Английский</value></data>
+  <data name="Picker.Phonemizer.Language.ES" xml:space="preserve"><value>Испанский</value></data>
+  <data name="Picker.Phonemizer.Language.FI" xml:space="preserve"><value>Финский</value></data>
+  <data name="Picker.Phonemizer.Language.FIL" xml:space="preserve"><value>Филиппинский</value></data>
+  <data name="Picker.Phonemizer.Language.FR" xml:space="preserve"><value>Французский</value></data>
+  <data name="Picker.Phonemizer.Language.IT" xml:space="preserve"><value>Итальянский</value></data>
+  <data name="Picker.Phonemizer.Language.JA" xml:space="preserve"><value>Японский</value></data>
+  <data name="Picker.Phonemizer.Language.KO" xml:space="preserve"><value>Корейский</value></data>
+  <data name="Picker.Phonemizer.Language.PL" xml:space="preserve"><value>Польский</value></data>
+  <data name="Picker.Phonemizer.Language.PT" xml:space="preserve"><value>Португальский</value></data>
+  <data name="Picker.Phonemizer.Language.RU" xml:space="preserve"><value>Русский</value></data>
+  <data name="Picker.Phonemizer.Language.TH" xml:space="preserve"><value>Тайский</value></data>
+  <data name="Picker.Phonemizer.Language.TR" xml:space="preserve"><value>Турецкий</value></data>
+  <data name="Picker.Phonemizer.Language.UK" xml:space="preserve"><value>Украинский</value></data>
+  <data name="Picker.Phonemizer.Language.VI" xml:space="preserve"><value>Вьетнамский</value></data>
+  <data name="Picker.Phonemizer.Language.ZH" xml:space="preserve"><value>Китайский</value></data>
+  <data name="Picker.Phonemizer.Language.ZH-YUE" xml:space="preserve"><value>Кантонский</value></data>
   <data name="Picker.Renderer.Title" xml:space="preserve">
     <value>Выбрать рендерер</value>
   </data>
@@ -2472,29 +2490,9 @@
   <data name="PianoRoll.Selection.Copied" xml:space="preserve">
     <value>Скопировано нот: {0}</value>
   </data>
-  <data name="TrackSettings.Title" xml:space="preserve"><value>Настройки дорожки</value></data>
-  <data name="TrackSettings.HoldHint" xml:space="preserve"><value>Нажмите и удерживайте название или фон дорожки, чтобы открыть настройки</value></data>
   <data name="TrackSettings.Singer" xml:space="preserve"><value>Банк</value></data>
-  <data name="TrackSettings.ChooseSinger" xml:space="preserve"><value>Выбрать банк</value></data>
   <data name="TrackSettings.Phonemizer" xml:space="preserve"><value>Фонемайзер</value></data>
-  <data name="TrackSettings.ChoosePhonemizer" xml:space="preserve"><value>Выбрать фонемайзер</value></data>
   <data name="TrackSettings.Renderer" xml:space="preserve"><value>Рендерер</value></data>
-  <data name="TrackSettings.Resampler" xml:space="preserve"><value>Ресемплер</value></data>
-  <data name="TrackSettings.Wavtool" xml:space="preserve"><value>Wavtool</value></data>
-  <data name="TrackSettings.Expressions" xml:space="preserve"><value>Значения выражений…</value></data>
-  <data name="TrackSettings.Done" xml:space="preserve"><value>Готово</value></data>
-  <data name="TrackSettings.NoSinger" xml:space="preserve"><value>Банк не выбран</value></data>
-  <data name="TrackSettings.NoRenderers" xml:space="preserve"><value>Для этого банка нет поддерживаемых рендереров.</value></data>
-  <data name="TrackSettings.MissingSinger" xml:space="preserve"><value>Выберите банк для настройки рендеринга.</value></data>
-  <data name="TrackSettings.NoCompatibleTools" xml:space="preserve"><value>Нет совместимой пары ресемплера и wavtool.</value></data>
-  <data name="TrackSettings.Error.Stale" xml:space="preserve"><value>Дорожка изменилась, пока были открыты настройки. Закройте и откройте настройки снова.</value></data>
-  <data name="TrackSettings.Error.Busy" xml:space="preserve"><value>Выполняется другое изменение. Завершите его перед применением настроек дорожки.</value></data>
-  <data name="TrackSettings.Error.MissingSinger" xml:space="preserve"><value>Выберите установленный банк перед изменением настроек рендеринга.</value></data>
-  <data name="TrackSettings.Error.SingerUnavailable" xml:space="preserve"><value>Выбранный банк больше недоступен. Выберите его снова.</value></data>
-  <data name="TrackSettings.Error.PhonemizerUnavailable" xml:space="preserve"><value>Выбранный фонемайзер больше недоступен. Выберите его снова.</value></data>
-  <data name="TrackSettings.Error.Renderer" xml:space="preserve"><value>Выберите рендерер, совместимый с этим банком.</value></data>
-  <data name="TrackSettings.Error.Tools" xml:space="preserve"><value>Выберите совместимые ресемплер и wavtool.</value></data>
-  <data name="TrackSettings.Error.Apply" xml:space="preserve"><value>Не удалось применить настройки дорожки.</value></data>
   <data name="NoteProperties.PhonemizerUnavailable" xml:space="preserve"><value>Фонемайзер «{0}» недоступен.</value></data>
   <data name="Picker.Phonemizer.Empty" xml:space="preserve"><value>Нет доступных фонемайзеров.</value></data>
   <data name="SingerManagement.NoResults" xml:space="preserve"><value>Нет банков, соответствующих запросу.</value></data>

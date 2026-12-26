@@ -1,0 +1,26 @@
+diff a/OpenUtauMobile/ViewModels/EditorViewModel.cs b/OpenUtauMobile/ViewModels/EditorViewModel.cs	(rejected hunks)
+@@ -4,6 +4,7 @@ using System.IO;
+ using System.Linq;
+ using System.Reactive;
+ using System.Reactive.Disposables;
++using System.Threading;
+ using System.Threading.Tasks;
+ using Avalonia;
+ using Avalonia.Threading;
+@@ -274,14 +275,9 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
+     internal bool IsPhraseRendered(UVoicePart part, RenderPhrase phrase) =>
+         _renderedPhrases.TryGetValue(part, out HashSet<RenderPhrase>? phrases) && phrases.Contains(phrase);
+ 
+-    public EditorViewModel(MainViewModel navigator, ProjectOpenOptions? projectOpenOptions = null)
+-        : this(navigator, projectOpenOptions, null)
++    internal EditorViewModel(MainViewModel navigator, ProjectOpenOptions projectOpenOptions, UProject preparedProject) : base(navigator)
+     {
+-    }
+-
+-    internal EditorViewModel(MainViewModel navigator, ProjectOpenOptions? projectOpenOptions, UProject? preparedProject) : base(navigator)
+-    {
+-        _projectOpenOptions = projectOpenOptions ?? new ProjectOpenOptions();
++        _projectOpenOptions = projectOpenOptions;
+         _preparedProject = preparedProject;
+         DocManager.Inst.AddSubscriber(this); // 订阅事件
+         // 命令初始化
