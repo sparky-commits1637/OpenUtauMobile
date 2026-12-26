@@ -684,6 +684,16 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                     RequestInvalidateVisual?.Invoke();
                 });
                 break;
+            case RemoveTrackCommand removeTrack when !isUndo:
+                // 移植自上游 #424：删除轨道时，同步清除已被删除分片的选中状态，避免崩溃
+                RunOnUiThread(() =>
+                {
+                    if (SelectedParts.Any(removeTrack.removedParts.Contains))
+                    {
+                        ReplaceSelectedParts([.. SelectedParts.Where(part => !removeTrack.removedParts.Contains(part))]);
+                    }
+                });
+                break;
             case PartCommand:
                 RunOnUiThread(() =>
                 {
