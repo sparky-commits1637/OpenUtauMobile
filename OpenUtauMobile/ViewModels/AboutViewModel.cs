@@ -79,8 +79,12 @@ public class AboutViewModel : NavigateViewModelBase
         Version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
             .InformationalVersion ?? L.S("Common.Unknown");
 
-        AssemblyMetadataAttribute[] metadata = assembly.GetCustomAttributes<AssemblyMetadataAttribute>().ToArray();
-        CoreVersion = GetMetadata(metadata, "CoreVersion");
+        AssemblyMetadataAttribute[] metadata = [.. assembly.GetCustomAttributes<AssemblyMetadataAttribute>()];
+        // 上游同步以“版本-短提交哈希”记录内核，版本自身可以包含连字符。
+        string coreBuild = GetMetadata(metadata, "CoreVersion");
+        int commitSeparator = coreBuild.LastIndexOf('-');
+        CoreVersion = commitSeparator < 0 ? coreBuild : coreBuild[..commitSeparator];
+        CoreCommit = commitSeparator < 0 ? null : coreBuild[(commitSeparator + 1)..];
         BuildNumber = GetMetadata(metadata, "BuildNumber");
         BuildTimestamp = GetMetadata(metadata, "BuildTimestamp");
         BuildMachine = GetMetadata(metadata, "BuildMachine");
@@ -106,7 +110,7 @@ public class AboutViewModel : NavigateViewModelBase
         Navigator.NavigateBack(this);
     }
 
-    private static async System.Threading.Tasks.Task OpenUrlAsync(string url)
+    private static async Task OpenUrlAsync(string url)
     {
         ExternalUrlLaunchResult result = await ExternalUrlService.OpenAsync(url);
         if (!result.Succeeded)
