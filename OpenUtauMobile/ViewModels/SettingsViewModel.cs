@@ -429,6 +429,10 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
     [Reactive]
     public bool AuditionPrepareEnabled { get; set; }
 
+    /// <summary>减少动效：关闭弹窗等界面动画。</summary>
+    [Reactive]
+    public bool ReduceMotion { get; set; }
+
     public const double PitchPenNoteHitTickExtensionSliderMinimum =
         Preferences.SerializablePreferences.PitchPenNoteHitTickExtensionMinimum;
     public const double PitchPenNoteHitTickExtensionSliderMaximum =
@@ -1223,6 +1227,16 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
                 Preferences.Save();
                 // 刚开启时顺便把现有还没渲染的声库补上。
                 if (enabled) _ = SingerAuditionPrepareService.PrepareAllAsync();
+            })
+            .DisposeWith(_disposables);
+
+        ReduceMotion = Preferences.Default.ReduceMotion;
+        this.WhenAnyValue(x => x.ReduceMotion)
+            .Skip(1)
+            .Subscribe(reduce =>
+            {
+                Preferences.Default.ReduceMotion = reduce;
+                Preferences.Save();
             })
             .DisposeWith(_disposables);
 

@@ -496,6 +496,26 @@
                                     </Grid>
                                 </Border>
 
+                                <!-- 减少动效开关 -->
+                                <Border Classes="SettingCard">
+                                    <Grid ColumnDefinitions="*,Auto"
+                                          ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                        <StackPanel Grid.Column="0"
+                                                    Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="Reduce animations" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="Turn off the pop-in motion of dialogs and other interface animations. Helps on slower phones."
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <ToggleSwitch Grid.Column="1"
+                                                      IsChecked="{Binding ReduceMotion, Mode=TwoWay}"
+                                                      OffContent=""
+                                                      OnContent=""
+                                                      VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+
                                 <!-- 歌手试听：提前渲染开关 -->
                                 <Border Classes="SettingCard">
                                     <Grid ColumnDefinitions="*,Auto"

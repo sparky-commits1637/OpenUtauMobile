@@ -47,6 +47,8 @@ public partial class MainView : UserControl
         if (TopLevel.GetTopLevel(this) is { } validationHost)
         {
             _validationScheduler = new DocumentValidationScheduler(validationHost);
+            // 记录最近一次点击位置，弹窗据此从点击处长出来。
+            Services.Motion.MotionService.TrackTaps(validationHost);
             // Android 11 起统一使用窗口 Insets，旧版继续由系统 AdjustResize 调整窗口。
             if (OperatingSystem.IsAndroidVersionAtLeast(30) && validationHost.InsetsManager is { } insets)
             {
