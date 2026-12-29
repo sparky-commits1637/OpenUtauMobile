@@ -143,7 +143,8 @@ namespace OpenUtau.Core.Pipeline {
                     return;
                 }
                 var (source, part, phrases) = result.Value;
-                if (DocManager.Inst.Project?.parts.Contains(part) != true) {
+                // 歌手试听等场景使用独立于当前工程的临时工程，不能只接收当前工程的分片。
+                if (part == null) {
                     return;
                 }
                 part.ApplyPhraseSourceResult(source, phrases);
