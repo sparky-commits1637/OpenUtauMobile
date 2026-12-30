@@ -18,7 +18,7 @@ public class AboutViewModel : NavigateViewModelBase
     public ReactiveCommand<Unit, Unit> OpenFeedbackCommand { get; }
     /// <summary>打开功能指南弹窗（应用内列表，不跳转浏览器）。</summary>
     public ReactiveCommand<Unit, Unit> OpenFeatureGuideCommand { get; } =
-        ReactiveCommand.CreateFromTask(() => PopupService.Show<object>(new Controls.FeatureGuidePopup(), new FeatureGuideViewModel()));
+        ReactiveCommand.CreateFromTask(async () => { await PopupService.Show<object>(new Controls.FeatureGuidePopup(), new FeatureGuideViewModel()); });
 
     /// <summary>功能指南入口的标题与副标题。</summary>
     public string FeatureGuideEntryTitle => LocalizedText.S("About.Features", "Features in this version");
