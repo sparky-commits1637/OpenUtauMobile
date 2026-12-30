@@ -23,11 +23,13 @@
         <package android:name="com.discord" />
     </queries>
 
+    <!-- 目标 API 为 28 时系统默认禁止录屏软件录制应用内声音，必须显式允许。 -->
     <application
         android:label="@string/app_name"
         android:icon="@drawable/Icon"
         android:networkSecurityConfig="@xml/network_security_config"
         android:largeHeap="true"
-        android:requestLegacyExternalStorage="true">
+        android:requestLegacyExternalStorage="true"
+        android:allowAudioPlaybackCapture="true">
     </application>
 </manifest>
