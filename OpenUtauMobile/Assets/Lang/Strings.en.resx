@@ -1711,7 +1711,7 @@
     <value>Load rendered pitch</value>
   </data>
   <data name="BatchEdit.Action.AutoPitch" xml:space="preserve">
-    <value>Auto pitch</value>
+    <value>Auto pitch (built-in)</value>
   </data>
   <data name="BatchEdit.Action.HarmonyGenerator" xml:space="preserve">
     <value>Harmony generator</value>
