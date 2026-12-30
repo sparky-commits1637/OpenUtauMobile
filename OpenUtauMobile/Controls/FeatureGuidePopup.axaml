@@ -1,0 +1,38 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="clr-namespace:OpenUtauMobile.ViewModels"
+    xmlns:dialogs="clr-namespace:OpenUtauMobile.Controls"
+    xmlns:foundation="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Foundation"
+    xmlns:semantic="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Semantic"
+    x:Class="OpenUtauMobile.Controls.FeatureGuidePopup"
+    x:DataType="vm:FeatureGuideViewModel"
+    Classes="PopupDialogRoot DialogHeightList">
+    <dialogs:DialogShell CloseCommand="{Binding CloseCommand}" Header="{Binding Title}">
+        <dialogs:DialogShell.Footer>
+            <dialogs:DialogActions>
+                <Button Classes="DialogAction DialogPrimary" dialogs:DialogShell.IsDefaultAction="True"
+                        Content="{DynamicResource Common.Confirm}" Command="{Binding CloseCommand}" />
+            </dialogs:DialogActions>
+        </dialogs:DialogShell.Footer>
+        <!-- 可滚动的功能列表：每项包含名称、位置和作用 -->
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Items}" Margin="12">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FeatureGuideItem">
+                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}" Margin="0,0,0,16">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                       FontSize="{x:Static semantic:TypographyTokens.BodyLSize}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Where}" TextWrapping="Wrap"
+                                       FontSize="{x:Static semantic:TypographyTokens.LabelSSize}"
+                                       Foreground="{DynamicResource Sem.Color.Primary}" />
+                            <TextBlock Text="{Binding What}" TextWrapping="Wrap"
+                                       FontSize="{x:Static semantic:TypographyTokens.BodySSize}"
+                                       Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </dialogs:DialogShell>
+</UserControl>

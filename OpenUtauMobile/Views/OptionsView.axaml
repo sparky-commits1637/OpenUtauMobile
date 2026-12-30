@@ -78,6 +78,20 @@
                             </Grid>
                         </Button>
 
+                        <Button Classes="Segment TwoLine" Command="{Binding OpenResamplerCatalogCommand}"
+                                IsVisible="{Binding IsResamplerManagerAvailable}">
+                            <Grid Classes="OptionLayout" ColumnDefinitions="Auto,*,Auto">
+                                <Border Classes="SegmentLeadingIcon">
+                                    <iconPacks:PackIconPhosphorIcons Kind="CloudArrowDown" />
+                                </Border>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Classes="SegmentLabel" Text="{DynamicResource Options.ResamplerCatalog}" />
+                                    <TextBlock Classes="SegmentDetail" Text="{DynamicResource Options.ResamplerCatalog.Desc}" />
+                                </StackPanel>
+                                <iconPacks:PackIconPhosphorIcons Grid.Column="2" Classes="SegmentTrailingIcon" Kind="CaretRight" />
+                            </Grid>
+                        </Button>
+
                         <Button Classes="Segment TwoLine" Command="{Binding OpenSandboxFileManagerCommand}"
                                 IsVisible="{Binding IsSandboxFileManagerAvailable}">
                             <Grid Classes="OptionLayout" ColumnDefinitions="Auto,*,Auto">
@@ -87,6 +101,20 @@
                                 <StackPanel Grid.Column="1">
                                     <TextBlock Classes="SegmentLabel" Text="{DynamicResource Sandbox.Title}" />
                                     <TextBlock Classes="SegmentDetail" Text="{DynamicResource Sandbox.Description}" />
+                                </StackPanel>
+                                <iconPacks:PackIconPhosphorIcons Grid.Column="2" Classes="SegmentTrailingIcon" Kind="CaretRight" />
+                            </Grid>
+                        </Button>
+
+                        <Button Classes="Segment TwoLine" Command="{Binding OpenBackupCommand}"
+                                IsVisible="{Binding IsSandboxFileManagerAvailable}">
+                            <Grid Classes="OptionLayout" ColumnDefinitions="Auto,*,Auto">
+                                <Border Classes="SegmentLeadingIcon">
+                                    <iconPacks:PackIconPhosphorIcons Kind="Archive" />
+                                </Border>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Classes="SegmentLabel" Text="Backup and restore" />
+                                    <TextBlock Classes="SegmentDetail" Text="Make an .oubf backup, optionally password-protected" />
                                 </StackPanel>
                                 <iconPacks:PackIconPhosphorIcons Grid.Column="2" Classes="SegmentTrailingIcon" Kind="CaretRight" />
                             </Grid>

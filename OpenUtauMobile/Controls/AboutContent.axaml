@@ -308,6 +308,56 @@
                         </Grid>
                     </Border>
                 </Button>
+                <Border Height="1" Opacity="0.08" Margin="72,0,16,0" Background="{DynamicResource Sem.Color.OnSurfaceVariant}"/>
+                <!-- 功能指南入口：在应用内弹窗列出新增功能，不打开浏览器 -->
+                <Button Classes="OptionEntry" Command="{Binding OpenFeatureGuideCommand}">
+                    <Border Padding="0">
+                        <Grid
+                            ColumnDefinitions="44,*,Auto"
+                            ColumnSpacing="12"
+                            MinHeight="{x:Static components:OptionEntryTokens.MinHeight}">
+                            <Panel
+                                Grid.Column="0"
+                                Width="{x:Static components:OptionEntryTokens.IconContainerSize}"
+                                Height="{x:Static components:OptionEntryTokens.IconContainerSize}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                                <Border
+                                    Width="{x:Static components:OptionEntryTokens.IconContainerSize}"
+                                    Height="{x:Static components:OptionEntryTokens.IconContainerSize}"
+                                    CornerRadius="{x:Static foundation:ShapeTokens.CornerL}"
+                                    Background="{DynamicResource Sem.Color.PrimaryContainer}"/>
+                                <iconPacks:PackIconPhosphorIcons
+                                    Width="{x:Static semantic:IconTokens.Compact}"
+                                    Height="{x:Static semantic:IconTokens.Compact}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource Sem.Color.Primary}"
+                                    Kind="ListMagnifyingGlass"/>
+                            </Panel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                <TextBlock
+                                    Text="{Binding FeatureGuideEntryTitle}"
+                                    FontSize="{x:Static semantic:TypographyTokens.BodyLSize}"
+                                    FontWeight="SemiBold"
+                                    TextTrimming="CharacterEllipsis"/>
+                                <TextBlock
+                                    Text="{Binding FeatureGuideEntryDescription}"
+                                    FontSize="{x:Static semantic:TypographyTokens.LabelSSize}"
+                                    Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                    TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <iconPacks:PackIconPhosphorIcons
+                                Grid.Column="2"
+                                Width="14"
+                                Height="14"
+                                Margin="0,0,16,0"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                Kind="CaretRight"/>
+                        </Grid>
+                    </Border>
+                </Button>
             </StackPanel>
         </Border>
         <!-- 更新说明入口：随时重读当前版本的更新说明 -->
