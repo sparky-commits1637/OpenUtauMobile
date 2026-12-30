@@ -370,8 +370,6 @@ namespace OpenUtau.Core.Util {
 
             /// <summary>是否提前渲染歌手试听：开启后新装的声库会在进入歌手列表前先渲染好试听。</summary>
             public bool AuditionPrepareEnabled = false;
-            /// <summary>减少动效：开启后弹窗等不再播放入场动画。</summary>
-            public bool ReduceMotion = false;
             public bool ShowRenderWaveform = false;
 
             /// <summary>渲染线程数的一次性默认值是否已经应用过。</summary>

@@ -87,8 +87,6 @@ public abstract class PopupDialogControl : UserControl
             UpdateResponsiveSize(_host);
         }
         CoerceValue(HeightProperty);
-        // 只给应用内弹窗宿主加入场动效；桌面独立窗口里的弹窗保持原样。
-        if (_dialogHost != null && _host != null) Services.Motion.PopupMotion.PlayEntrance(this, _host);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
