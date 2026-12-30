@@ -60,6 +60,9 @@ public static class PianoRollVideoExporter
                 if (!File.Exists(wavPath))
                 {
                     Log.Warning("钢琴卷帘视频：混音未生成文件，导出无声视频");
+                    // 让用户知道为什么没有声音，而不是悄悄导出无声视频。
+                    Avalonia.Threading.Dispatcher.UIThread.Post(() => OpenUtauMobile.Services.Dialogs.ToastService.Enqueue(
+                        "No audio in the video: the song mixdown failed. Check Options → Export logs."));
                     wavPath = null;
                 }
             }

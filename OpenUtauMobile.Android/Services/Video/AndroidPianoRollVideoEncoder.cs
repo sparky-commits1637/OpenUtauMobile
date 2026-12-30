@@ -208,6 +208,9 @@ internal sealed class AndroidPianoRollVideoEncoder : IPianoRollVideoEncoder
             {
                 // 音频失败时保留无声视频，比整次导出失败更有用。
                 Log.Warning(ex, "钢琴卷帘视频：音频封装失败，导出无声视频");
+                string reason = ex.Message.Length > 120 ? ex.Message[..120] : ex.Message;
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => OpenUtauMobile.Services.Dialogs.ToastService.Enqueue(
+                    $"No audio in the video: encoding the audio failed ({reason})."));
                 TryDelete(combined);
             }
         }
