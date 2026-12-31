@@ -254,6 +254,7 @@ public class ParameterCanvas : Control, ICmdSubscriber
             {
                 RenderExpression(context, project, track, priDesc, true);
                 hasDrivenValues |= RenderDrivenExpression(context, priDesc, true);
+                DrawVoiceColorHint(context, track, priDesc);
             }
         }
 
@@ -269,6 +270,37 @@ public class ParameterCanvas : Control, ICmdSubscriber
                 context.DrawEllipse(haloBrush, null, center, 10.0, 10.0);
             }
             context.DrawEllipse(haloBrush, null, center, 3.5, 3.5);
+        }
+    }
+
+    /// <summary>
+    /// 选中音色（CLR）但歌手没有可用音色时，直接在面板里写明原因，而不是显示一片空白。
+    /// </summary>
+    private void DrawVoiceColorHint(DrawingContext context, UTrack track, UExpressionDescriptor descriptor)
+    {
+        if (!string.Equals(descriptor.abbr, OpenUtau.Core.Format.Ustx.CLR, StringComparison.OrdinalIgnoreCase)
+            || descriptor.options is { Length: > 0 })
+        {
+            return;
+        }
+
+        USinger? singer = track.Singer;
+        string reason;
+        if (singer == null || !singer.Found)
+        {
+            reason = "No singer is loaded on this track.";
+        }
+        else
+        {
+            int subbanks = singer.Subbanks?.Count ?? 0;
+            int colors = singer.Subbanks?.Select(subbank => subbank.Color).Distinct().Count() ?? 0;
+            reason = $"No voice colors found for {singer.Name}\n(loaded: {singer.Loaded}, subbanks: {subbanks}, colors: {colors})";
+        }
+
+        TextLayout layout = TextLayoutCache.Get(reason, ThemeResources.GetBrush("Sem.Color.OnSurfaceVariant"), 12, false);
+        using (context.PushTransform(Matrix.CreateTranslation(12.0, TopMargin + 8.0)))
+        {
+            layout.Draw(context, new Point(0, 0));
         }
     }
 
