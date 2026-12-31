@@ -151,6 +151,12 @@
                                 Command="{Binding AuditionCommand}"
                                 Content="{Binding AuditionButtonText}" />
 
+                        <!-- 音色编辑：只对 UTAU 声库显示，移植自桌面端“编辑子音库” -->
+                        <Button Classes="tonal" HorizontalAlignment="Stretch"
+                                IsVisible="{Binding CanEditVoiceColors}"
+                                Command="{Binding EditVoiceColorsCommand}"
+                                Content="Edit voice colors" />
+
                         <!-- 声库检查按钮：生成普通人能读懂的声库健康报告 -->
                         <Button Classes="tonal" HorizontalAlignment="Stretch"
                                 Command="{Binding CheckVoicebankCommand}"

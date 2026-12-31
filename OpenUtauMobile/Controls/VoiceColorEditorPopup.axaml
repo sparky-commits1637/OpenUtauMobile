@@ -1,0 +1,65 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="clr-namespace:OpenUtauMobile.ViewModels"
+    xmlns:dialogs="clr-namespace:OpenUtauMobile.Controls"
+    xmlns:foundation="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Foundation"
+    xmlns:semantic="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Semantic"
+    x:Class="OpenUtauMobile.Controls.VoiceColorEditorPopup"
+    x:DataType="vm:VoiceColorEditorViewModel"
+    Classes="PopupDialogRoot DialogHeightList">
+    <dialogs:DialogShell CloseCommand="{Binding CancelCommand}" Header="{Binding Title}">
+        <dialogs:DialogShell.Footer>
+            <dialogs:DialogActionRow>
+                <Button Classes="DialogAction" Content="{DynamicResource Common.Cancel}" Command="{Binding CancelCommand}" />
+                <Button dialogs:DialogShell.IsDefaultAction="True" Classes="DialogAction DialogPrimary"
+                        Content="{DynamicResource Common.Confirm}" Command="{Binding SaveCommand}" />
+            </dialogs:DialogActionRow>
+        </dialogs:DialogShell.Footer>
+        <!-- 上半部分是音色选择与批量设置，下半部分是按音高列出的前缀/后缀（可滚动） -->
+        <Grid RowDefinitions="Auto,*" Margin="12" RowSpacing="8">
+            <StackPanel Grid.Row="0" Spacing="8">
+                <ComboBox ItemsSource="{Binding Colors}" SelectedItem="{Binding SelectedColor}" HorizontalAlignment="Stretch" />
+                <UniformGrid Columns="3">
+                    <Button Classes="tonal" Content="Add" Command="{Binding AddColorCommand}" Margin="0,0,4,0" HorizontalAlignment="Stretch" />
+                    <Button Classes="tonal" Content="Rename" Command="{Binding RenameColorCommand}" Margin="2,0" HorizontalAlignment="Stretch" />
+                    <Button Classes="tonal" Content="Remove" Command="{Binding RemoveColorCommand}" Margin="4,0,0,0" HorizontalAlignment="Stretch" />
+                </UniformGrid>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <TextBox Grid.Column="0" Text="{Binding Prefix}" Watermark="Prefix" />
+                    <TextBox Grid.Column="1" Text="{Binding Suffix}" Watermark="Suffix" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="8">
+                    <TextBlock Grid.Column="0" Text="From" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding ToneNames}" SelectedItem="{Binding FromTone}" HorizontalAlignment="Stretch" />
+                    <TextBlock Grid.Column="2" Text="to" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="3" ItemsSource="{Binding ToneNames}" SelectedItem="{Binding ToTone}" HorizontalAlignment="Stretch" />
+                </Grid>
+                <UniformGrid Columns="3">
+                    <Button Classes="tonal" Content="Set range" Command="{Binding ApplyRangeCommand}" Margin="0,0,4,0" HorizontalAlignment="Stretch" />
+                    <Button Classes="tonal" Content="Set all" Command="{Binding ApplyAllCommand}" Margin="2,0" HorizontalAlignment="Stretch" />
+                    <Button Classes="tonal" Content="Clear range" Command="{Binding ClearRangeCommand}" Margin="4,0,0,0" HorizontalAlignment="Stretch" />
+                </UniformGrid>
+                <Button Classes="tonal" Content="Import from prefix.map" Command="{Binding ImportPrefixMapCommand}"
+                        IsVisible="{Binding CanImportPrefixMap}" HorizontalAlignment="Stretch" />
+            </StackPanel>
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding SelectedColor.Rows}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:VoiceColorRowViewModel">
+                            <Button Classes="tonal" Padding="8,4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                    Command="{Binding $parent[UserControl].((vm:VoiceColorEditorViewModel)DataContext).PickRowCommand}"
+                                    CommandParameter="{Binding}">
+                                <Grid ColumnDefinitions="56,*,*">
+                                    <TextBlock Grid.Column="0" Text="{Binding Tone}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Prefix}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Suffix}" TextTrimming="CharacterEllipsis" />
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+    </dialogs:DialogShell>
+</UserControl>

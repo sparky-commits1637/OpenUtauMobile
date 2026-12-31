@@ -29,6 +29,10 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
     public ReactiveCommand<Unit, Unit> CheckVoicebankCommand { get; }
     /// <summary>试听：用演示歌曲让当前歌手唱一遍；播放中再按一次停止。</summary>
     public ReactiveCommand<Unit, Unit> AuditionCommand { get; }
+    /// <summary>打开音色编辑：为 UTAU 声库设置音色及其前缀/后缀，保存到 character.yaml。</summary>
+    public ReactiveCommand<Unit, Unit> EditVoiceColorsCommand { get; }
+    /// <summary>只有 UTAU 声库有音色（子音库）设置。</summary>
+    public bool CanEditVoiceColors => _singer.SingerType == USingerType.Classic && !_isProviderSinger;
     /// <summary>正在播放试听。</summary>
     [Reactive] public bool IsAuditionPlaying { get; private set; }
     /// <summary>试听按钮上的文字，播放中显示“停止”。</summary>
@@ -93,6 +97,10 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
         OpenWebCommand = ReactiveCommand.CreateFromTask(OnOpenWebAsync, canOpenWeb);
         CheckVoicebankCommand = ReactiveCommand.CreateFromTask(OnCheckVoicebankAsync);
         AuditionCommand = ReactiveCommand.CreateFromTask(OnAuditionAsync);
+        EditVoiceColorsCommand = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await PopupService.Show<bool>(new Controls.VoiceColorEditorPopup(), new VoiceColorEditorViewModel(_singer));
+        });
         this.WhenAnyValue(model => model.IsAuditionPlaying).Subscribe(_ => this.RaisePropertyChanged(nameof(AuditionButtonText)));
 
         IsFavorite = _singer.IsFavourite;
@@ -109,7 +117,7 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
         _favoriteSubscription.Dispose();
         _avatarRequest = null;
         AvatarBitmap = null;
-        BackCommand.Dispose(); DeleteCommand.Dispose(); OpenWebCommand.Dispose(); SingerActionCommand.Dispose(); CheckVoicebankCommand.Dispose(); AuditionCommand.Dispose();
+        BackCommand.Dispose(); DeleteCommand.Dispose(); OpenWebCommand.Dispose(); SingerActionCommand.Dispose(); CheckVoicebankCommand.Dispose(); AuditionCommand.Dispose(); EditVoiceColorsCommand.Dispose();
         if (IsAuditionPlaying) Services.SingerAuditionService.Stop();
     }
 
